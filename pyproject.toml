@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logguard-lab"
+version = "0.1.0"
+description = "Local educational web audit-log integrity laboratory: phase 1 scaffold"
+requires-python = ">=3.11"
+dependencies = ["Flask>=3.1,<4", "jsonschema>=4.26,<5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=9,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+logguard = ["event-v1.schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LogGuard source event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "occurred_at", "source_id", "request_id", "actor_id", "event_type", "resource", "outcome"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "event_id": {"type": "string", "format": "uuid"},
+    "occurred_at": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"},
+    "source_id": {"type": "string", "enum": ["web-lab"]},
+    "request_id": {"type": "string", "format": "uuid"},
+    "actor_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 64},
+    "event_type": {
+      "enum": ["LOGIN_SUCCEEDED", "LOGIN_FAILED", "LOGOUT", "ACCESS_DENIED", "AUDIT_DELETE_REQUESTED", "AUDIT_DELETE_SUCCEEDED", "AUDIT_DELETE_DENIED"]
+    },
+    "resource": {"type": "string", "minLength": 1, "maxLength": 128},
+    "outcome": {"enum": ["SUCCESS", "DENIED", "FAILURE", "REQUESTED"]}
+  }
+}
