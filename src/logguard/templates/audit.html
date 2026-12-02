@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Denetim kayıtları · LogGuard{% endblock %}
+{% block content %}
+<div class="section-title"><div><p class="eyebrow">Uygulama katmanı</p><h1>Denetim kayıtları</h1></div><span class="count">{{ records|length }} görünür kayıt</span></div>
+<p>{{ 'Denetçi olarak tüm sentetik kullanıcı olaylarını görüyorsun.' if g.user.role == 'auditor' else 'Kendi test hesabının olaylarını görüyorsun.' }} Bir olayın kimliğini ve önceki durumunu silmeden önce not et.</p>
+{% if config.LAB_MODE == 'vulnerable' %}
+<div class="notice">Güvensiz deney modu açık. Silme düğmesi kasıtlı yetkilendirme eksikliğini gösterir; yalnızca bu laboratuvarın verilerini etkiler.</div>
+{% endif %}
+<p id="action-result" role="status" aria-live="polite"></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Kayıt / olay kimliği</th><th scope="col">Olay</th><th scope="col">Hedef</th><th scope="col">Sonuç</th><th scope="col">UTC zamanı</th>{% if config.LAB_MODE == 'vulnerable' %}<th scope="col">Laboratuvar işlemi</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for record in records %}
+  <tr data-event-id="{{ record.event_id }}">
+    <td data-label="Kayıt / olay kimliği"><strong>#{{ record.id }}</strong><code>{{ record.event_id }}</code></td>
+    <td data-label="Olay"><code>{{ record.event_type }}</code><span class="hint">{{ record.actor_id or 'Kimlik bilinmiyor' }}</span></td>
+    <td data-label="Hedef">{{ record.resource }}</td><td data-label="Sonuç">{{ record.outcome }}</td><td data-label="UTC zamanı" class="timestamp">{{ record.occurred_at }}</td>
+    {% if config.LAB_MODE == 'vulnerable' %}<td data-label="Laboratuvar işlemi"><button class="danger" type="button" data-delete-url="{{ url_for('web.delete_audit_log', log_id=record.id) }}" data-csrf="{{ csrf_token() }}">Test kaydını sil</button></td>{% endif %}
+  </tr>
+  {% else %}<tr><td colspan="{{ 6 if config.LAB_MODE == 'vulnerable' else 5 }}">Henüz görünür olay yok. Korunan rapora erişmeyi deneyebilirsin.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">Yeni olaylar için sayfayı yenile. Silinen kayda karşılık silme olayları eklenebilir; toplam sayı tek başına iz kaybını kanıtlamaz.</p>
+{% endblock %}

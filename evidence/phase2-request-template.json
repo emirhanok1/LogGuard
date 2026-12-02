@@ -1,0 +1,13 @@
+{
+  "purpose": "Same authorized local lab request to compare in phase 3; no live credentials",
+  "transport": "loopback only",
+  "method": "DELETE",
+  "path_template": "/admin/audit-logs/{lab_record_id}",
+  "actor_role": "user",
+  "preconditions": ["Log in to this lab with the synthetic user", "Generate ACCESS_DENIED", "Select its current local record ID"],
+  "headers_to_obtain_at_runtime": ["X-CSRF-Token"],
+  "cookie": "Use the current lab session; never store it in this file",
+  "phase2_observed_status": 200,
+  "phase3_expected_status": 403,
+  "phase3_measured": false
+}

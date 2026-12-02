@@ -1,16 +1,17 @@
 from logguard import create_app
 
 
-def test_health_identifies_scaffold_without_claiming_protection():
-    client = create_app({"TESTING": True}).test_client()
+def test_health_identifies_phase_without_claiming_integrity_protection(tmp_path):
+    client = create_app({"TESTING": True, "SECRET_KEY": "test-only"}, instance_path=str(tmp_path)).test_client()
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json == {"status": "ok", "phase": 1, "implementation": "scaffold"}
-    assert client.delete("/admin/audit-logs/1").status_code == 404
+    assert response.json == {"status": "ok", "phase": 2, "mode": "baseline",
+                             "implementation": "local-audit-lab", "integrity_verifier": False}
+    assert client.delete("/admin/audit-logs/1").status_code == 401
 
 
-def test_landing_page_is_turkish_and_explains_unimplemented_features():
-    response = create_app({"TESTING": True}).test_client().get("/")
+def test_landing_page_is_turkish_and_explains_unimplemented_features(tmp_path):
+    response = create_app({"TESTING": True, "SECRET_KEY": "test-only"}, instance_path=str(tmp_path)).test_client().get("/")
     assert response.status_code == 200
-    assert "lang='tr'" in response.text
+    assert 'lang="tr"' in response.text
     assert "henüz uygulanmadı" in response.text

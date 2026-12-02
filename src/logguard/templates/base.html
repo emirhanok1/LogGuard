@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LogGuard · Yerel laboratuvar{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='lab.css') }}">
+  <script src="{{ url_for('static', filename='lab.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('web.index') }}">LogGuard <span>LAB</span></a>
+    <nav aria-label="Ana menü">
+      {% if g.user %}
+      <a href="{{ url_for('web.audit_view') }}">Denetim kayıtları</a>
+      <a href="{{ url_for('web.restricted_report') }}">Korunan rapor</a>
+      <form method="post" action="{{ url_for('web.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="quiet" type="submit">Çıkış yap</button>
+      </form>
+      {% else %}<a href="{{ url_for('web.login') }}">Test hesabıyla giriş</a>{% endif %}
+    </nav>
+  </header>
+  <main>
+    <div class="context">
+      <span>Faz 2 · Sentetik denetim kayıtları</span>
+      <span class="badge {{ 'warning' if config.LAB_MODE == 'vulnerable' else '' }}">{{ 'Güvensiz laboratuvar' if config.LAB_MODE == 'vulnerable' else 'Silme deneyi kapalı' }}</span>
+    </div>
+    {% if g.user %}<p class="identity">{{ g.user.username }} · {{ g.user.role }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Yalnızca yerel eğitim ortamı · Collector ve bütünlük doğrulayıcı henüz uygulanmadı.</footer>
+</body>
+</html>

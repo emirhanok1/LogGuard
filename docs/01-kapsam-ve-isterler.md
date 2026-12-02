@@ -14,13 +14,13 @@ Kaynak isterler kullanıcının sağladığı ders PDF'sinin 4, 6 ve 7. sayfalar
 
 | ID | Ders isteri | Karşılık | Faz | Gerekli kanıt | Şimdiki durum |
 | --- | --- | --- | --- | --- | --- |
-| R01 | Web ile doğrudan ilgili ATT&CK tekniği | Web audit silme, üst teknik T1070 | 1–2 | Gerekçe ve HTTP üzerinden yerel demo | Gerekçe yazıldı; demo yok |
-| R02 | Zafiyetli örnek / PoC | İşlem yetkisi eksik silme işlevi | 2 | Kod + sıradan test kullanıcısının sonucu | Planlandı |
-| R03 | Saldırgan nasıl gizli kalır? | Bilinen bir olayın audit görünümünden kaldırılması | 2 | Aynı event_id için önce/sonra + kalan izler | Planlandı |
+| R01 | Web ile doğrudan ilgili ATT&CK tekniği | Web audit silme, üst teknik T1070 | 1–2 | Gerekçe ve HTTP üzerinden yerel demo | Gerekçe ve gerçek demo var; konu onayı varsayılmaz |
+| R02 | Zafiyetli örnek / PoC | İşlem yetkisi eksik silme işlevi | 2 | Kod + sıradan test kullanıcısının sonucu | Faz 2'de uygulandı, E01 geçti |
+| R03 | Saldırgan nasıl gizli kalır? | Bilinen bir olayın audit görünümünden kaldırılması | 2 | Aynı event_id için önce/sonra + kalan izler | Hedef kayıt kaybı ve kalan silme izleri belgelendi |
 | R04 | Düzeltilmiş kod | Aynı uç noktada sunucu yetkilendirmesi | 3 | Kod diff'i, ret cevabı, ret kaydı | Planlandı |
 | R05 | Sistem seviyesinde önlem | Ayrı collector, depo izinleri, checkpoint | 3–4 | İzin deneyi + mimari sınırlar | Tasarlandı; uygulanmadı |
 | R06 | Güvensiz → saldırı → güvenli | Demo ve raporun ana sırası | 2–6 | Aynı işlemle karşılaştırma | Planlandı |
-| R07 | Akış şeması ve ekran/kod | docs/02 şemaları + deney görselleri | 1–6 | Mermaid veya eşdeğeri ve gerçek görseller | Şema var; ekran kanıtı yok |
+| R07 | Akış şeması ve ekran/kod | docs/02 şemaları + deney görselleri | 1–6 | Mermaid veya eşdeğeri ve gerçek görseller | Şema, zafiyetli kod ve Faz 2 ekranları var; güvenli ekranlar sonra |
 | R08 | Akademik kaynakça | docs/07, kaynaklara yakın atıf | Tüm fazlar | Birincil bağlantılar ve tutarlı biçim | Başlangıç kaynakçası var |
 | R09 | Doğru terminoloji ve yönetim analizi | Önleme/tespit ayrımı, olay müdahalesi | 5–6 | Sonuç ve sınırlılıklar | Taslak |
 | R10 | Rapor + sunum | docs/08 üzerinden hazırlanacak | 6 | Nihai iki teslim | Henüz yok |
@@ -31,6 +31,6 @@ Kaynak isterler kullanıcının sağladığı ders PDF'sinin 4, 6 ve 7. sayfalar
 
 Başlık nedeniyle temel anomali tespiti tutulur; makine öğrenmesi gerekmez. İleri panel, istatistiksel model, dış imzalama servisi, HSM, Kafka, Elasticsearch, SIEM ve bulut dağıtımı kapsam dışıdır. Kalıcı kuyruk ve ayrıntılı saklama iş akışı ancak çekirdek bittikten sonra değerlendirilir.
 
-Başarı: zafiyetli sürümde bilinen kaydın kaybolması; güvenli sürümde aynı kullanıcının reddedilmesi; ayrı bütünlük deneylerinde tanımlı müdahalenin bulunması; normal senaryolardaki yanlış alarmların raporlanması. Hiçbiri Faz 1'de ölçülmüş sonuç değildir.
+Başarı: zafiyetli sürümde bilinen kaydın kaybolması; güvenli sürümde aynı kullanıcının reddedilmesi; ayrı bütünlük deneylerinde tanımlı müdahalenin bulunması; normal senaryolardaki yanlış alarmların raporlanması. Faz 2'de yalnızca ilk sonuç ölçüldü; [Faz 2 kanıtları](10-faz2-uygulama-ve-kanit.md).
 
 Kaynak anahtarları: [kaynakça](07-kaynakca.md).

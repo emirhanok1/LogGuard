@@ -1,0 +1,17 @@
+{
+  "experiment_id": "E01-BROWSER",
+  "measured_at_utc": "2026-12-02T14:39:23.650Z",
+  "target_event_id": "160ebf99-7910-44e9-b828-c70bef039fb1",
+  "actor": "lab_user",
+  "role": "user",
+  "before_visible_count": 2,
+  "after_visible_count": 3,
+  "target_rows_after": 0,
+  "deletion_trace_remaining": true,
+  "console_errors_or_warnings": [],
+  "screenshots": [
+    "before.jpg",
+    "after.jpg"
+  ],
+  "note": "Separate browser run; event IDs differ from the repeatable HTTP experiment."
+}

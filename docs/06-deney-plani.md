@@ -1,6 +1,6 @@
 # Deney planı
 
-**Bu tablo beklenen sonuçları içerir. Faz 1'de hiçbir saldırı veya HMAC deneyi çalıştırılmadı.** Kaynak olay sözleşmesi testleri bu deneylerin yerine geçmez.
+**Bu tablo deney planını içerir.** E01 Faz 2'de gerçek HTTP/SQLite ve ayrı tarayıcı akışıyla çalıştırıldı; [sonuç](10-faz2-uygulama-ve-kanit.md). E02–E10 için aşağıdakiler hâlâ beklenen davranıştır; HMAC veya güvenli sürüm sonucu ölçülmedi.
 
 | ID | Varyant / aktör | İşlem | Beklenen sonuç | Kontrol türü |
 | --- | --- | --- | --- | --- |

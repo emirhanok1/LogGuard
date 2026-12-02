@@ -8,7 +8,7 @@ GitHub: [emirhanok1/LogGuard](https://github.com/emirhanok1/LogGuard) — özel 
 
 ## Mevcut durum
 
-**Faz 1: kapsam, sözleşmeler ve çalışan başlangıç iskeleti.** Kimlik doğrulama, zafiyetli silme işlevi, collector ve kriptografik doğrulayıcı henüz uygulanmadı. Bu depodaki örnek olaylar sentetiktir; deney başarısı veya tespit oranı olarak sunulamaz.
+**Faz 2: yerel güvensiz uygulama ve kontrollü kayıt silme deneyi tamamlandı.** Kullanıcı/rol sistemi, oturum ve CSRF kontrolü, SQLite audit deposu ve sade arayüz çalışıyor. Normal kullanıcının seçilen sentetik audit kaydını silebildiği gerçek HTTP ve tarayıcı deneyleriyle doğrulandı. Güvenli sürüm, collector ve kriptografik doğrulayıcı henüz uygulanmadı; genel tespit oranı iddiası yok.
 
 Amaç: uygulama denetim kayıtlarının eksik yetkilendirme nedeniyle silinmesini kontrollü laboratuvarda göstermek; aynı işlevi düzeltmek ve kabul edilmiş kayıtların sonradan değiştirilmesini/silinmesini saptayan bir mekanizma geliştirmek.
 
@@ -22,9 +22,36 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m logguard
 ```
 
-Başlangıç sunucusu yalnızca `http://127.0.0.1:5000/` üzerinde çalışır. `/health` JSON durumunu verir; `/` mevcut fazı gösterir. Hata ayıklama modu kapalıdır. Sanal ortamı etkinleştirmek veya PowerShell yürütme politikasını değiştirmek gerekmez.
+Sunucu yalnızca `http://127.0.0.1:5000/` üzerinde çalışır. `/health` JSON durumunu verir; `/` yerel laboratuvarı gösterir. Hata ayıklama modu kapalıdır. Sanal ortamı etkinleştirmek veya PowerShell yürütme politikasını değiştirmek gerekmez. Varsayılan `baseline` modunda silme deneyi kapalıdır; bu mod Faz 3'ün tamamlanmış güvenli sürümü değildir.
 
 `requirements-lock.txt` doğrulanan Python 3.11 / Windows paket sürümlerini sabitler; `pyproject.toml` geliştirme için izin verilen aralıkları tanımlar. Bu liste hash kilidi değildir. Farklı Python sürümlerinde uyumluluk ayrıca kontrol edilir.
+
+## Faz 2 laboratuvarı
+
+```powershell
+# Güvensiz işlev yalnızca açıkça seçilir; sabit loopback adresine bağlanır.
+.\.venv\Scripts\python.exe -m logguard --vulnerable
+
+# Tekrarlanabilir HTTP + veritabanı deneyi (sunucu başlatıp kendisi kapatır).
+.\.venv\Scripts\python.exe scripts/run_phase2_e01.py
+```
+
+| Sentetik hesap | Laboratuvar parolası | Rol |
+| --- | --- | --- |
+| `lab_user` | `Lab-User-2026!` | user; korunan rapora erişemez |
+| `lab_auditor` | `Lab-Auditor-2026!` | auditor; tüm sentetik audit kayıtlarını okuyabilir |
+
+Bu parolalar yalnızca projedeki açıkça tanımlı örnek hesaplarındır. Gerçek hesaplarda kullanılmaz; veritabanında hash olarak tutulur. Yerel oturum anahtarı otomatik üretilir ve Git'e alınmaz.
+
+Manuel deney: `lab_user` ile giriş yap → “Korunan rapor” bağlantısını aç → 403 sonrası “Denetim kayıtlarını incele” → `ACCESS_DENIED` kaydının event_id değerini not et → yalnızca o test kaydını sil → yenile ve aynı event_id'nin yokluğunu karşılaştır. Silme isteği/sonucu kalır; tam görünmezlik iddia edilmez.
+
+Sıfırlama için sunucuyu durdurup aşağıdaki komutu çalıştırın, ardından yeniden başlatın:
+
+```powershell
+.\.venv\Scripts\python.exe -m logguard --vulnerable --reset-lab --confirm-lab-reset
+```
+
+Reset sadece seçilen modun, sahiplik işaretli sentetik SQLite tablolarını temizler; diğer mod ve dosyalara dokunmaz. Eski oturumlar geçersizleşir. `--vulnerable` olmadan reset `baseline` verisini hedefler. Oturum çerezi yerel HTTP nedeniyle Secure değildir; ortamın üretim güvenliği iddiası yoktur.
 
 ## Belgeler
 
@@ -39,16 +66,18 @@ Başlangıç sunucusu yalnızca `http://127.0.0.1:5000/` üzerinde çalışır. 
 | [Kaynakça](docs/07-kaynakca.md) | Birincil kaynaklar, sürüm/taslak ayrımı |
 | [Rapor iskeleti](docs/08-rapor-iskeleti.md) | Rapor ve sunum için kanıt yerleri |
 | [Faz 1 doğrulama](docs/09-faz1-dogrulama.md) | Gerçek kontroller ve kalan işler |
+| [Faz 2 uygulama ve kanıt](docs/10-faz2-uygulama-ve-kanit.md) | Zafiyet açıklaması, gerçek sonuçlar, ekranlar ve Faz 3 devri |
 
 ## Dizinler
 
 ```text
-src/logguard/       # Başlangıç Flask uygulaması ve olay sözleşmesi
+src/logguard/       # Yerel web laboratuvarı, audit üreticisi ve olay sözleşmesi
 contracts/         # JSON Schema
 examples/          # Sentetik, açıkça etiketlenmiş örnekler
 tests/             # İskelet ve olay sözleşmesi testleri
 docs/              # Tasarım, rapor ve devir belgeleri
-evidence/          # Gelecek deneylerin kayıt düzeni
+evidence/          # Sentetik E01 HTTP/DB çıktıları ve ayrı tarayıcı ekranları
+scripts/           # Sadece yerel hedef kullanan tekrarlanabilir deney
 ```
 
 ## Ortak çalışma

@@ -12,6 +12,8 @@ Erişim tarihi: **2 Aralık 2026**. Kaynaklar Faz 1'de başlatıldı; rapor boyu
 | S6 | Scarfone, K., & Souppaya, M. (2023). *Cybersecurity Log Management Planning Guide* (NIST SP 800-92 Rev. 1, Initial Public Draft). NIST. https://csrc.nist.gov/pubs/sp/800/92/r1/ipd | 11.10.2023 tarihli **taslak**; nihai standart diye sunulmaz. |
 | S7 | Pallets. (t.y.). *Flask Documentation: Installation; Testing Flask Applications*. https://flask.palletsprojects.com/en/stable/installation/ ; https://flask.palletsprojects.com/en/stable/testing/ | Sanal ortam ve Flask test istemcisi. |
 | S8 | Krawczyk, H., Bellare, M., & Canetti, R. (1997). *HMAC: Keyed-Hashing for Message Authentication* (RFC 2104). https://www.rfc-editor.org/rfc/rfc2104.html ; Python Software Foundation. (t.y.). *hmac*. https://docs.python.org/3/library/hmac.html | HMAC temeli ve güvenli etiket karşılaştırması. Zincir/checkpoint LogGuard tasarımıdır. |
+| S9 | Pallets. (t.y.). *Blueprints and Views; Security Considerations*. https://flask.palletsprojects.com/en/stable/tutorial/views/ ; https://flask.palletsprojects.com/en/stable/web-security/ | Faz 2 uygulama yapısı, oturum/CSRF ve istek sınırları. |
+| S10 | Pallets. (t.y.). *Werkzeug Utilities: Security Helpers*. https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.security.generate_password_hash | Sentetik hesapların parola hash'leri ve doğrulaması. |
 
 ## Kullanılmayan eşleştirmeler
 

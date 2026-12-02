@@ -1,5 +1,7 @@
 # Faz 1 doğrulama kaydı
 
+Bu dosya Faz 1'in `26f7071` commit'indeki tarihsel kaydıdır. Güncel Faz 2 sonucu için [Faz 2 doğrulaması](10-faz2-uygulama-ve-kanit.md) kullanılır.
+
 Tarih: **2 Aralık 2026**. Ortam: Windows, Python **3.11.9**, Flask **3.1.3**, jsonschema **4.26.0**, pytest **9.2.0**.
 
 | Kontrol | Gerçek sonuç |

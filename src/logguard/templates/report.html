@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow">Denetçi alanı</p><h1>Korunan örnek rapor</h1>
+<p>Denetçi rolü sunucu tarafında doğrulandı. Bu sayfa yalnızca sentetik bir erişim kontrolü hedefidir.</p>
+<a class="button" href="{{ url_for('web.audit_view') }}">Denetim kayıtlarına dön</a>
+{% endblock %}

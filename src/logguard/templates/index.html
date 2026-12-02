@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="intro">
+  <p class="eyebrow">MITRE ATT&amp;CK T1070 · Indicator Removal</p>
+  <h1>Bir kayıt kaybolduğunda,<br>olayın hangi izi kalır?</h1>
+  <p class="lead">Web uygulamasındaki işlem yetkilendirmesini ve denetim izlerinin görünürlüğünü inceleyen kontrollü laboratuvar.</p>
+  <a class="button" href="{{ url_for('web.audit_view') if g.user else url_for('web.login') }}">{{ 'Kayıtları incele' if g.user else 'Laboratuvara giriş yap' }}</a>
+</section>
+<section class="steps" aria-label="Deney akışı">
+  <div><h2>Olay üret</h2><p>Test kullanıcısıyla korunan rapora erişmeyi dene. Erişim reddi audit kaydına yazılır.</p></div>
+  <div><h2>İzi karşılaştır</h2><p>Güvensiz modda seçilen sentetik kaydı sil; aynı olay kimliğinin görünümden kaybolduğunu gözle.</p></div>
+  <div><h2>Kalan izleri incele</h2><p>Silme isteği ve sonucu yeni kayıtlar bırakır. Bu deney tam görünmezlik iddia etmez.</p></div>
+</section>
+{% endblock %}

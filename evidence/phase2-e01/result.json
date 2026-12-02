@@ -1,0 +1,36 @@
+{
+  "experiment_id": "E01",
+  "run_id": "fabe4f69-daa7-4f07-ac1a-e97f63e66750",
+  "measured_at_utc": "2026-12-02T14:41:50.426883Z",
+  "source_sha256": "758de079dc30ed4c4975fc4c7731b7abb00e898292501267d6568a6bafe05ad0",
+  "python_version": "3.11.9",
+  "transport": "Real HTTP over loopback; isolated synthetic SQLite database",
+  "actor": {
+    "id": "lab-user-01",
+    "role": "user"
+  },
+  "target_event_id": "7fa4ed83-0d08-49a9-ad20-76b563640140",
+  "target_record_id": 2,
+  "http_statuses": {
+    "login": 200,
+    "restricted_report": 403,
+    "delete": 200,
+    "logout": 200,
+    "audit_after_logout": 401
+  },
+  "database_target_count": {
+    "before": 1,
+    "after": 0
+  },
+  "visible_count": {
+    "before": 2,
+    "after": 3
+  },
+  "deletion_trace_remaining": true,
+  "result": "PASS",
+  "limits": [
+    "Only the target audit record disappeared; deletion traces remain.",
+    "No collector, HMAC or secure variant was tested.",
+    "HTTP and database evidence; this run does not claim browser verification."
+  ]
+}

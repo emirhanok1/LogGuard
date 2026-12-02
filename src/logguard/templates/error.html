@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}{{ error.code }} · LogGuard{% endblock %}
+{% block content %}
+<p class="eyebrow">İstek sonucu · {{ error.code }}</p>
+<h1>{{ 'Erişim reddedildi' if error.code == 403 else 'İstek tamamlanamadı' }}</h1>
+<p>{{ error.description }}</p>
+<a class="button" href="{{ url_for('web.audit_view') if g.user else url_for('web.index') }}">{{ 'Denetim kayıtlarını incele' if g.user else 'Başlangıca dön' }}</a>
+{% endblock %}

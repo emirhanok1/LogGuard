@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "logguard-lab"
 version = "0.1.0"
-description = "Local educational web audit-log integrity laboratory: phase 1 scaffold"
+description = "Local educational web audit-log laboratory with an explicitly enabled authorization flaw"
 requires-python = ">=3.11"
 dependencies = ["Flask>=3.1,<4", "jsonschema>=4.26,<5"]
 
@@ -16,7 +16,7 @@ dev = ["pytest>=9,<10"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-logguard = ["event-v1.schema.json"]
+logguard = ["event-v1.schema.json", "templates/*.html", "static/*.css", "static/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
