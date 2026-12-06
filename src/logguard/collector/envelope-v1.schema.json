@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LogGuard collector chain envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chain_id", "key_id", "seq", "received_at", "event", "prev_tag", "tag"],
+  "properties": {
+    "chain_id": {"type": "string", "format": "uuid"},
+    "key_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "seq": {"type": "integer", "minimum": 1},
+    "received_at": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"},
+    "event": {"type": "object"},
+    "prev_tag": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tag": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

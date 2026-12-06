@@ -7,7 +7,7 @@
 | 1. Kapsam, kaynaklar ve temel kurulum | A | Belgeler + sözleşme + çalışan iskelet + doğrulama | Hazır; sonuçlar docs/09'da |
 | 2. Güvensiz uygulama ve PoC | A | Sentetik olay üretimi ve yetkisiz silme kanıtı | Tamamlandı; sonuçlar docs/10'da |
 | 3. Güvenli işlev ve sistem koruması | B | Aynı isteğe ret, kod diff'i, erişim ayrımı kanıtı | Tamamlandı; sonuçlar docs/11'de |
-| 4. Bütünlük ve temel anomali | B → A | Zincir/checkpoint doğrulama, entegrasyon | Başlamadı |
+| 4. Bütünlük ve temel anomali | B → A | Zincir/checkpoint doğrulama, entegrasyon | B payı tamamlandı (docs/12); A entegrasyonu kaldı |
 | 5. Karşılaştırmalı deney | A + B | Gerçek sonuçlar ve tekrar kurulabilir kanıtlar | Başlamadı |
 | 6. Rapor ve sunum | A + B | İster matrisi kapanmış teslim paketi | Başlamadı |
 
@@ -67,3 +67,13 @@ Commit:
 - Bilinen sınır / risk: E10 tek kullanıcılı makinede dosya izinleriyle sınırlıdır; tam OS-hesabı/konteyner ayrımı, checkpoint yazıcısı ayrımı ve HMAC zinciri yapılmadı. Güvenli sürüm web katmanı önlemesidir; bütünlük/sonradan tespit garantisi vermez.
 - Sıradaki somut iş **Faz 4** (arkadaşın): collector, HMAC zinciri, checkpoint ve doğrulayıcı (ADR-003/004/005); E04–E09; OS-hesabı ayrımını E10'un üstüne koy. Entegrasyon B'de.
 - Commit: `phase-3/secure-audit` dalı; `main`'e birleştirme ekip kararı.
+
+## Faz 4 devri (B payı)
+
+- Faz / sorumlu: Faz 4 / B kurar, A entegre eder.
+- Tamamlanan (B): `src/logguard/collector/` — HMAC-SHA256 zarf zinciri (ADR-003/004), tek yazıcı + sıra atama + idempotent alım, ayrı checkpoint (ADR-005) ve açıklanabilir anomali doğrulayıcısı (ADR-006); anahtar collector güven alanında (web config'de yok). Zarf sözleşmesi `contracts/envelope-v1.schema.json`.
+- Test komutu ve gerçek sonucu: `python -m pytest` → **71 passed** (13 yeni `tests/test_collector.py`). Faz 2/3 davranışı değişmedi.
+- Tekrarlama: `python scripts/run_phase4_integrity.py` → E03–E09 hepsi PASS; sonuç `evidence/phase4-integrity/result.json`, özet docs/12.
+- Bilinen sınır / risk: canlı web → collector alımı yapılmadı (A'nın entegrasyonu); OS-hesabı/konteyner ayrımı yapılmadı (dosya-sistemi katmanı Faz 3'te); anahtar+checkpoint birlikte ele geçirilirse yeniden yazım saptanamaz.
+- Sıradaki somut iş: **A entegrasyonu** (web olay akışını collector'a bağla, anahtarı web'e verme), ardından **Faz 5** birlikte (E01–E10 karşılaştırma tablosu, yanlış alarm raporu) ve **Faz 6** (rapor + sunum).
+- Commit: aynı çalışma dalı; `main`'e birleştirme ekip kararı.

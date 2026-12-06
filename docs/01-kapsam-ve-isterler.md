@@ -18,7 +18,7 @@ Kaynak isterler kullanıcının sağladığı ders PDF'sinin 4, 6 ve 7. sayfalar
 | R02 | Zafiyetli örnek / PoC | İşlem yetkisi eksik silme işlevi | 2 | Kod + sıradan test kullanıcısının sonucu | Faz 2'de uygulandı, E01 geçti |
 | R03 | Saldırgan nasıl gizli kalır? | Bilinen bir olayın audit görünümünden kaldırılması | 2 | Aynı event_id için önce/sonra + kalan izler | Hedef kayıt kaybı ve kalan silme izleri belgelendi |
 | R04 | Düzeltilmiş kod | Aynı uç noktada sunucu yetkilendirmesi | 3 | Kod diff'i, ret cevabı, ret kaydı | Faz 3'te uygulandı; E02 geçti (docs/11) |
-| R05 | Sistem seviyesinde önlem | Ayrı collector, depo izinleri, checkpoint | 3–4 | İzin deneyi + mimari sınırlar | Dosya-sistemi izin katmanı ölçüldü (E10-light); OS-hesabı ayrımı ve checkpoint Faz 4 |
+| R05 | Sistem seviyesinde önlem | Ayrı collector, depo izinleri, checkpoint | 3–4 | İzin deneyi + mimari sınırlar | Dosya-sistemi izin katmanı (E10-light) ve collector HMAC zinciri/checkpoint/doğrulayıcı (E03–E09, docs/12) uygulandı; canlı entegrasyon ve OS-hesabı ayrımı kaldı |
 | R06 | Güvensiz → saldırı → güvenli | Demo ve raporun ana sırası | 2–6 | Aynı işlemle karşılaştırma | E01/E02 karşılaştırması kuruldu; nihai tablo Faz 5 |
 | R07 | Akış şeması ve ekran/kod | docs/02 şemaları + deney görselleri | 1–6 | Mermaid veya eşdeğeri ve gerçek görseller | Şema, zafiyetli kod ve Faz 2 ekranları var; güvenli ekranlar sonra |
 | R08 | Akademik kaynakça | docs/07, kaynaklara yakın atıf | Tüm fazlar | Birincil bağlantılar ve tutarlı biçim | Başlangıç kaynakçası var |

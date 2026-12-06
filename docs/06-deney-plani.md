@@ -1,18 +1,18 @@
 # Deney planı
 
-**Bu tablo deney planını içerir.** E01 Faz 2'de gerçek HTTP/SQLite ve ayrı tarayıcı akışıyla çalıştırıldı; [sonuç](10-faz2-uygulama-ve-kanit.md). E02 (güvenli silme reddi) ve E10 (erişim-ayrımının dosya-sistemi katmanı) Faz 3'te gerçek loopback HTTP/dosya-sistemi deneyleriyle ölçüldü; [sonuç](11-faz3-uygulama-ve-kanit.md). E04–E09 için aşağıdakiler hâlâ beklenen davranıştır; HMAC/collector sonucu ölçülmedi.
+**Bu tablo deney planını içerir.** E01 Faz 2'de gerçek HTTP/SQLite ve ayrı tarayıcı akışıyla çalıştırıldı; [sonuç](10-faz2-uygulama-ve-kanit.md). E02 (güvenli silme reddi) ve E10 (erişim-ayrımının dosya-sistemi katmanı) Faz 3'te gerçek loopback HTTP/dosya-sistemi deneyleriyle ölçüldü; [sonuç](11-faz3-uygulama-ve-kanit.md). E03–E09 (collector bütünlük/idempotentlik deneyleri) Faz 4'te sentetik zincirlerle ölçüldü ve hepsi PASS; [sonuç](12-faz4-uygulama-ve-kanit.md). Nihai karşılaştırma tablosu ve canlı entegrasyon sonucu Faz 5'te birleştirilecek.
 
 | ID | Varyant / aktör | İşlem | Beklenen sonuç | Kontrol türü |
 | --- | --- | --- | --- | --- |
 | E01 | Güvensiz / user | Bilinen kendi erişim reddi audit kaydını sil | İşlem başarılı, hedef event_id görünümde yok | Zafiyet gösterimi |
 | E02 | Güvenli / aynı user | E01 ile aynı istek | 403; hedef kayıt korunur; AUDIT_DELETE_DENIED kabulü doğrulanır | Önleme — **ölçüldü, PASS** |
-| E03 | Güvenli / normal kullanım | Login, erişim, logout olayları | Bütünlük doğrulanır; test kümesinde bozulma uyarısı yok | Normal kontrol |
-| E04 | Deney deposu kopyası / operatör | Bir olay alanını değiştir | HMAC doğrulama hatası | Sonradan tespit |
-| E05 | Aynı kopya / operatör | Ortadan bir kayıt çıkar | Sıra/zincir eksikliği | Sonradan tespit |
-| E06 | Aynı kopya / operatör | Checkpoint'in kapsadığı sondaki kaydı çıkar | Checkpoint'in işaret ettiği kayıt yok | Sonradan tespit |
-| E07 | Aynı kopya / operatör | Eski geçerli zinciri yükle, güncel checkpoint'i koru | Checkpoint uyuşmazlığı | Sonradan tespit |
-| E08 | Alım / aynı kaynak | Aynı event_id ve içerikle yeniden gönder | Yeni satır yok, aynı alındı cevabı | İdempotent alım |
-| E09 | Alım / aynı kaynak | Aynı event_id, farklı içerik | Çatışma reddi/uyarısı | Önleme / alım uyarısı |
+| E03 | Güvenli / normal kullanım | Login, erişim, logout olayları | Bütünlük doğrulanır; test kümesinde bozulma uyarısı yok | Normal kontrol — ölçüldü, PASS |
+| E04 | Deney deposu kopyası / operatör | Bir olay alanını değiştir | HMAC doğrulama hatası | Sonradan tespit — ölçüldü, PASS |
+| E05 | Aynı kopya / operatör | Ortadan bir kayıt çıkar | Sıra/zincir eksikliği | Sonradan tespit — ölçüldü, PASS |
+| E06 | Aynı kopya / operatör | Checkpoint'in kapsadığı sondaki kaydı çıkar | Checkpoint'in işaret ettiği kayıt yok | Sonradan tespit — ölçüldü, PASS |
+| E07 | Aynı kopya / operatör | Eski geçerli zinciri yükle, güncel checkpoint'i koru | Checkpoint uyuşmazlığı | Sonradan tespit — ölçüldü, PASS |
+| E08 | Alım / aynı kaynak | Aynı event_id ve içerikle yeniden gönder | Yeni satır yok, aynı alındı cevabı | İdempotent alım — ölçüldü, PASS |
+| E09 | Alım / aynı kaynak | Aynı event_id, farklı içerik | Çatışma reddi/uyarısı | Önleme / alım uyarısı — ölçüldü, PASS |
 | E10 | Web süreci kimliği | Collector dosyasına doğrudan yazmayı dene | İşletim sistemi erişim reddi | Sistem koruması — **dosya-sistemi katmanı ölçüldü (EACCES); OS-hesabı ayrımı Faz 4** |
 
 Zaman kalırsa: akış kesintisi (heartbeat tanımlanırsa), eşzamanlı alım, süreç çökmesi, meşru zincir geçişi ve rotasyon. Rotasyon uygulanırsa normal rotasyon testi zorunlu hale gelir. Checkpoint sonrası onaylanmamış kuyruk, bozulma ile aynı şey değildir.

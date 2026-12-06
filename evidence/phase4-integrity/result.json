@@ -1,0 +1,80 @@
+{
+  "experiment_set": "E03-E09",
+  "collector_phase": 4,
+  "measured_at_utc": "2026-12-06T14:40:45.519892Z",
+  "source_sha256": "9ebdd54b22d30bb67110866a9f731facb82e34a32f18174fe6a4334e736bf3d5",
+  "python_version": "3.12.10",
+  "transport": "Local synthetic chains; fixed test-only key; no external target or real data",
+  "results": [
+    {
+      "id": "E03",
+      "action": "Normal login/erisim/logout olaylari",
+      "expected": "Bozulma uyarisi yok",
+      "ok": true,
+      "anomaly_classes": [],
+      "pass": true
+    },
+    {
+      "id": "E04",
+      "action": "Bir olay alanini degistir",
+      "expected": "hmac_mismatch",
+      "anomaly_classes": [
+        "hmac_mismatch"
+      ],
+      "pass": true
+    },
+    {
+      "id": "E05",
+      "action": "Ortadan bir kayit cikar",
+      "expected": "sequence_gap",
+      "anomaly_classes": [
+        "prev_tag_mismatch",
+        "sequence_gap"
+      ],
+      "pass": true
+    },
+    {
+      "id": "E06",
+      "action": "Checkpoint'in kapsadigi son kaydi cikar",
+      "expected": "missing_checkpointed_record",
+      "anomaly_classes": [
+        "missing_checkpointed_record"
+      ],
+      "pass": true
+    },
+    {
+      "id": "E07",
+      "action": "Eski/baska gecerli zinciri yukle, guncel checkpoint'i koru",
+      "expected": "checkpoint_chain_mismatch",
+      "anomaly_classes": [
+        "checkpoint_chain_mismatch",
+        "checkpoint_tag_mismatch"
+      ],
+      "pass": true
+    },
+    {
+      "id": "E08",
+      "action": "Ayni event_id ve icerikle yeniden gonder",
+      "expected": "Yeni satir yok, ayni alindi",
+      "first_status": "accepted",
+      "resend_status": "duplicate",
+      "rows": 1,
+      "pass": true
+    },
+    {
+      "id": "E09",
+      "action": "Ayni event_id, farkli icerik",
+      "expected": "Catisma reddi/uyarisi",
+      "conflict_raised": true,
+      "rows": 1,
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "limits": [
+    "Synthetic chains and a fixed test key; not a production integrity audit.",
+    "An attacker who controls both the chain store and the checkpoint can rewrite a valid chain.",
+    "Anomalies name the affected record and reason; no automatic attacker verdict.",
+    "Live web -> collector intake wiring is the Phase 4 integration step (A), not shown here."
+  ]
+}

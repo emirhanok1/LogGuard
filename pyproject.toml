@@ -17,6 +17,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 logguard = ["event-v1.schema.json", "templates/*.html", "static/*.css", "static/*.js"]
+"logguard.collector" = ["envelope-v1.schema.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
