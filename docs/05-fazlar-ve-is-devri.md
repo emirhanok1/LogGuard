@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | 1. Kapsam, kaynaklar ve temel kurulum | A | Belgeler + sözleşme + çalışan iskelet + doğrulama | Hazır; sonuçlar docs/09'da |
 | 2. Güvensiz uygulama ve PoC | A | Sentetik olay üretimi ve yetkisiz silme kanıtı | Tamamlandı; sonuçlar docs/10'da |
-| 3. Güvenli işlev ve sistem koruması | B | Aynı isteğe ret, kod diff'i, erişim ayrımı kanıtı | Başlamadı |
+| 3. Güvenli işlev ve sistem koruması | B | Aynı isteğe ret, kod diff'i, erişim ayrımı kanıtı | Tamamlandı; sonuçlar docs/11'de |
 | 4. Bütünlük ve temel anomali | B → A | Zincir/checkpoint doğrulama, entegrasyon | Başlamadı |
 | 5. Karşılaştırmalı deney | A + B | Gerçek sonuçlar ve tekrar kurulabilir kanıtlar | Başlamadı |
 | 6. Rapor ve sunum | A + B | İster matrisi kapanmış teslim paketi | Başlamadı |
@@ -56,3 +56,14 @@ Commit:
 - Bilinen sınır: baseline modu yalnızca silme deneyini kapatır, nihai güvenli sürüm değildir. Collector/HMAC/checkpoint yok; silme isteği ve sonucu iz bırakır.
 - Sıradaki somut iş **Faz 3**: `web.delete_audit_log` işlevini aynı istek üzerinde sunucu tarafı işlem yetkilendirmesiyle düzelt; ret olayını doğrula; ayrı depo/collector güven alanını kur ve izin deneyini yap. Auditor okuma rolü olarak kalır. Kaynak şemasına uygulamadan `seq`/`tag` ekleme.
 - HTTP karşılaştırma isteği: `evidence/phase2-request-template.json`; gerçek cookie ve CSRF değeri yeniden girişten alınır, Git'e yazılmaz.
+
+## Faz 3 devri
+
+- Faz / sorumlu: Faz 3 / B.
+- Tamamlanan: `secure` modu (üçüncü mod, ayrı DB ve çerez); `web.delete_audit_log` içinde sunucu tarafı işlem yetkilendirmesi (`audit_deletion_authorized`); güvenli modda silme isteği 403 + `AUDIT_DELETE_DENIED` ve hedef kayıt korunur; denetçi salt-okunur; `--secure` CLI bayrağı; sağlık ucu güvenli modda phase 3; erişim-ayrımının dosya-sistemi katmanı (E10-light) ve web config'de collector anahtarı olmadığının kanıtı; collector güven-alanı iskeleti.
+- Çalıştırma: `python -m logguard --secure` (proje sanal ortamında).
+- Test komutu ve gerçek sonucu: `python -m pytest` → **58 passed** (47 eski + 11 yeni, `tests/test_secure.py`). Faz 2 vulnerable davranışı değişmedi; baseline hâlâ silme açmaz.
+- Tekrarlama: `python scripts/run_phase3_e02.py` (E02, güvenli silme reddi) ve `python scripts/run_phase3_e10.py` (E10-light, izin reddi); ikisi de ölçüldü, sonuçlar `evidence/phase3-e02/` ve `evidence/phase3-e10/`, özet docs/11.
+- Bilinen sınır / risk: E10 tek kullanıcılı makinede dosya izinleriyle sınırlıdır; tam OS-hesabı/konteyner ayrımı, checkpoint yazıcısı ayrımı ve HMAC zinciri yapılmadı. Güvenli sürüm web katmanı önlemesidir; bütünlük/sonradan tespit garantisi vermez.
+- Sıradaki somut iş **Faz 4** (arkadaşın): collector, HMAC zinciri, checkpoint ve doğrulayıcı (ADR-003/004/005); E04–E09; OS-hesabı ayrımını E10'un üstüne koy. Entegrasyon B'de.
+- Commit: `phase-3/secure-audit` dalı; `main`'e birleştirme ekip kararı.

@@ -1,0 +1,41 @@
+{
+  "experiment_id": "E02",
+  "run_id": "16b370f3-7dce-43a2-838b-b1d7b4cdbc02",
+  "measured_at_utc": "2026-12-06T10:07:12.590519Z",
+  "source_sha256": "cd183a7dcead2d7afb6503d1132ab77207e5108298e343e482e72270d5e7d988",
+  "python_version": "3.12.10",
+  "transport": "Real HTTP over loopback; isolated synthetic SQLite database",
+  "variant": "secure",
+  "same_request_as": "E01",
+  "actor": {
+    "id": "lab-user-01",
+    "role": "user"
+  },
+  "target_event_id": "98c27b05-9d8c-4d1a-8baf-84afe77f0b15",
+  "target_record_id": 2,
+  "denial_event_id": "f3f8079f-1089-48c6-89dd-4cb9e2c00904",
+  "http_statuses": {
+    "login": 200,
+    "restricted_report": 403,
+    "delete": 403,
+    "logout": 200,
+    "audit_after_logout": 401
+  },
+  "database_target_count": {
+    "before": 1,
+    "after": 1
+  },
+  "visible_count": {
+    "before": 2,
+    "after": 3
+  },
+  "target_preserved": true,
+  "denial_recorded": true,
+  "result": "PASS",
+  "limits": [
+    "Action authorization is the control under test; CSRF and login are prerequisites.",
+    "No application role may delete; the auditor stays read-only.",
+    "This proves prevention at the web layer only; the collector/HMAC chain is Phase 4.",
+    "HTTP and database evidence; this run does not claim browser verification."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "experiment_id": "E10",
+  "measured_at_utc": "2026-12-06T10:07:57.415312Z",
+  "python_version": "3.12.10",
+  "platform": "darwin",
+  "layer": "filesystem-permission",
+  "web_config_collector_key_offenders": [],
+  "write_attempts": {
+    "append_existing_record": {
+      "denied": true,
+      "errno": "EACCES"
+    },
+    "create_new_file": {
+      "denied": true,
+      "errno": "EACCES"
+    }
+  },
+  "result": "PASS",
+  "reason": "Web identity could not write into the locked collector store; secure web config holds no collector chain key.",
+  "limits": [
+    "Filesystem permissions on a single-user host; not a separate OS account.",
+    "Full OS-account/container separation and the HMAC chain are Phase 4.",
+    "A store owner (or root) could still modify the store; this probe uses a normal user."
+  ]
+}

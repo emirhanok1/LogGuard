@@ -11,7 +11,7 @@ from werkzeug.exceptions import HTTPException, SecurityError
 
 
 def create_app(test_config=None, *, lab_mode="baseline", instance_path=None):
-    if lab_mode not in {"baseline", "vulnerable"}:
+    if lab_mode not in {"baseline", "vulnerable", "secure"}:
         raise ValueError("Unknown lab mode")
     app = Flask(__name__, instance_relative_config=True, instance_path=instance_path)
     app.config.update(
@@ -70,7 +70,9 @@ def create_app(test_config=None, *, lab_mode="baseline", instance_path=None):
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "phase": 2, "mode": lab_mode,
+        # The secure variant is the Phase 3 deliverable; baseline and vulnerable stay Phase 2.
+        # integrity_verifier is False in every mode: the collector/HMAC chain is Phase 4.
+        return {"status": "ok", "phase": 3 if lab_mode == "secure" else 2, "mode": lab_mode,
                 "implementation": "local-audit-lab", "integrity_verifier": False}
 
     app.register_blueprint(web.bp)

@@ -1,4 +1,5 @@
-"""Lab routes. Only delete_audit_log intentionally omits action authorization."""
+"""Lab routes. delete_audit_log omits action authorization only in the vulnerable variant;
+the secure variant (Phase 3) enforces it and records the denial."""
 
 from functools import wraps
 import hmac
@@ -150,12 +151,36 @@ def audit_api():
     return {"records": event_rows(g.user["id"], all_actors=g.user["role"] == "auditor")}
 
 
+def audit_deletion_authorized(user):
+    """Phase 3 action-authorization policy for audit deletion (fix for CWE-862).
+
+    Audit records are append-only for every application role, so no authenticated role is
+    authorized to delete them through the web application: a normal user is denied and the
+    read-only auditor is denied too. Returns False for both; the policy is explicit here so
+    the secure/vulnerable difference is a real authorization check, not a mode flag."""
+    return False
+
+
 @bp.delete("/admin/audit-logs/<int:log_id>")
 @require_login
 @require_csrf
 def delete_audit_log(log_id):
-    if current_app.config["LAB_MODE"] != "vulnerable":
-        abort(403, description="Silme deneyi yalnızca açıkça seçilen güvensiz laboratuvar modunda çalışır.")
+    mode = current_app.config["LAB_MODE"]
+    if mode == "baseline":
+        abort(403, description="Silme deneyi yalnızca açıkça seçilen laboratuvar modunda çalışır.")
+
+    if mode == "secure":
+        # Phase 3 fix for CWE-862: server-side action authorization. The check runs before any
+        # record lookup, so an unauthorized caller learns nothing about whether the record
+        # exists. No application role may delete; the denial is recorded and the record kept.
+        if not audit_deletion_authorized(g.user):
+            event = record_event("AUDIT_DELETE_DENIED", f"audit:{log_id}", "DENIED", actor_id=g.user["id"])
+            return jsonify(
+                error="audit_delete_denied",
+                message="Denetim kayıtları değiştirilemez; bu işlem için yetkiniz yok. Ret kaydedildi.",
+                event_id=event["event_id"], mode="secure",
+            ), 403
+
     if log_id > 9223372036854775807:
         abort(404, description="Sentetik denetim kaydı bulunamadı.")
     connection = get_db()
@@ -163,9 +188,10 @@ def delete_audit_log(log_id):
     if record is None:
         abort(404, description="Sentetik denetim kaydı bulunamadı.")
 
-    # INTENTIONAL CWE-862: authentication and CSRF exist, action authorization is missing.
-    # A normal lab user can delete an audit record. Phase 3 must replace this function.
-    # Never connect this endpoint to a real log source or expose the lab beyond loopback.
+    # INTENTIONAL CWE-862 (vulnerable variant only): authentication and CSRF exist, action
+    # authorization is missing, so a normal lab user can delete an audit record. The secure
+    # variant above replaces this. Never connect this endpoint to a real log source or expose
+    # the lab beyond loopback.
     with connection:
         record_event("AUDIT_DELETE_REQUESTED", f"audit:{log_id}", "REQUESTED", actor_id=g.user["id"], commit=False)
         connection.execute("DELETE FROM audit_logs WHERE id=?", (log_id,))

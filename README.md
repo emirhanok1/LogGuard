@@ -8,7 +8,7 @@ GitHub: [emirhanok1/LogGuard](https://github.com/emirhanok1/LogGuard) — özel 
 
 ## Mevcut durum
 
-**Faz 2: yerel güvensiz uygulama ve kontrollü kayıt silme deneyi tamamlandı.** Kullanıcı/rol sistemi, oturum ve CSRF kontrolü, SQLite audit deposu ve sade arayüz çalışıyor. Normal kullanıcının seçilen sentetik audit kaydını silebildiği gerçek HTTP ve tarayıcı deneyleriyle doğrulandı. Güvenli sürüm, collector ve kriptografik doğrulayıcı henüz uygulanmadı; genel tespit oranı iddiası yok.
+**Faz 3: güvenli sürüm ve sistem korumasının dosya-sistemi katmanı tamamlandı.** Faz 2'de normal kullanıcının seçilen sentetik audit kaydını silebildiği gerçek HTTP ve tarayıcı deneyleriyle gösterilmişti. Faz 3'te aynı işlev `secure` modda sunucu tarafı işlem yetkilendirmesiyle düzeltildi: aynı istek 403 `audit_delete_denied` alır, hedef kayıt korunur ve `AUDIT_DELETE_DENIED` olayı yazılır (E02, ölçüldü). Erişim ayrımının dosya-sistemi katmanı ölçüldü: web kimliği kilitli collector deposuna yazamaz ve web config'de collector anahtarı yoktur (E10-light). Collector, HMAC zinciri ve kriptografik doğrulayıcı (Faz 4) henüz uygulanmadı; genel tespit oranı iddiası yok.
 
 Amaç: uygulama denetim kayıtlarının eksik yetkilendirme nedeniyle silinmesini kontrollü laboratuvarda göstermek; aynı işlevi düzeltmek ve kabul edilmiş kayıtların sonradan değiştirilmesini/silinmesini saptayan bir mekanizma geliştirmek.
 
@@ -53,6 +53,21 @@ Sıfırlama için sunucuyu durdurup aşağıdaki komutu çalıştırın, ardınd
 
 Reset sadece seçilen modun, sahiplik işaretli sentetik SQLite tablolarını temizler; diğer mod ve dosyalara dokunmaz. Eski oturumlar geçersizleşir. `--vulnerable` olmadan reset `baseline` verisini hedefler. Oturum çerezi yerel HTTP nedeniyle Secure değildir; ortamın üretim güvenliği iddiası yoktur.
 
+## Faz 3 laboratuvarı
+
+```powershell
+# Güvenli sürüm: aynı silme isteği yetkilendirmeyle reddedilir ve kaydedilir.
+.\.venv\Scripts\python.exe -m logguard --secure
+
+# E02: aynı istek güvenli moda; 403 + korunan kayıt + AUDIT_DELETE_DENIED.
+.\.venv\Scripts\python.exe scripts/run_phase3_e02.py
+
+# E10-light: web kimliğinin kilitli collector deposuna yazamadığı izin deneyi.
+.\.venv\Scripts\python.exe scripts/run_phase3_e10.py
+```
+
+Güvenli modda hiçbir uygulama rolü audit kaydı silemez: normal kullanıcı reddedilir, denetçi salt-okunur kalır. Üç mod (`baseline`, `vulnerable`, `secure`) ayrı veritabanı ve ayrı çerez kullanır; birinin kanıtı diğerini değiştirmez. Güven-alanı sınırı: [collector/README.md](collector/README.md).
+
 ## Belgeler
 
 | Belge | İçerik |
@@ -67,6 +82,7 @@ Reset sadece seçilen modun, sahiplik işaretli sentetik SQLite tablolarını te
 | [Rapor iskeleti](docs/08-rapor-iskeleti.md) | Rapor ve sunum için kanıt yerleri |
 | [Faz 1 doğrulama](docs/09-faz1-dogrulama.md) | Gerçek kontroller ve kalan işler |
 | [Faz 2 uygulama ve kanıt](docs/10-faz2-uygulama-ve-kanit.md) | Zafiyet açıklaması, gerçek sonuçlar, ekranlar ve Faz 3 devri |
+| [Faz 3 uygulama ve kanıt](docs/11-faz3-uygulama-ve-kanit.md) | Güvenli sürüm, kod diff'i, E02/E10 ölçümleri ve Faz 4 devri |
 
 ## Dizinler
 
