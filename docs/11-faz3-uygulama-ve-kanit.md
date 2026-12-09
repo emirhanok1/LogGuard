@@ -59,6 +59,8 @@ E01 ↔ E02 karşılaştırması: aynı aktör, aynı istek; zafiyetli sürümde
 
 ## 4. Denetçi rolü
 
+Arayüz (9 Aralık): güvenli modda da kayıt satırlarında aynı "Test kaydını sil" düğmesi görünür ve güvensiz moddaki isteğin aynısını gönderir; sunucu 403 ve "yetkiniz yok, ret kaydedildi" mesajıyla reddeder. Böylece tarayıcı demosunda iki mod aynı işlemle karşılaştırılır; düğmeyi gizlemek yetkilendirme sayılmaz, kontrol sunucudadır. Test: `test_secure_audit_page_offers_the_same_delete_button_and_server_refuses`.
+
 Denetçi (`lab_auditor`) tüm sentetik olayları okur ama silemez; güvenli modda silme isteği aynı şekilde 403 + ret kaydı alır. Test: [test_secure.py](../tests/test_secure.py), `test_secure_auditor_is_also_denied_deletion`.
 
 ## 5. Erişim ayrımı — dosya-sistemi katmanı (E10-light)

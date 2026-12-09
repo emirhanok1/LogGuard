@@ -68,7 +68,7 @@ Uygulama tarayıcıda açıldı; formdan giriş → korunan raporda 403 → hede
 
 Tarayıcı deneyi ile betik deneyi ayrı çalıştırmalardır; hedef event_id'leri birbiriyle karıştırılmamalıdır. Ekranlar şema veya tasarım maketi değildir.
 
-**Not (9 Aralık):** Bu ekranlar 2 Aralık'taki ilk sürüme aittir; silme sonrası ekranda artık yazılmayan `AUDIT_DELETE_*` satırları görünür. Rapordan önce aynı akış güncel sürümle yeniden çekilmelidir (silme sonrası ekran + denetçi görünümü).
+**Not (9 Aralık):** Bu ekranlar 2 Aralık'taki ilk sürüme aittir; silme sonrası ekranda artık yazılmayan `AUDIT_DELETE_*` satırları görünür. Rapordan önce aynı akış güncel sürümle yeniden çekilmelidir (silme sonrası ekran + denetçi görünümü), ayrıca `--secure` modda aynı düğmenin reddi.
 
 ## 5. Otomatik doğrulama
 

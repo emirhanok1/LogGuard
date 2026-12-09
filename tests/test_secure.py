@@ -141,3 +141,19 @@ def test_web_config_holds_no_collector_or_hmac_key(app):
 def test_unknown_lab_mode_is_rejected(tmp_path):
     with pytest.raises(ValueError):
         create_app(CONFIG, lab_mode="superuser", instance_path=str(tmp_path))
+
+
+def test_secure_audit_page_offers_the_same_delete_button_and_server_refuses(app, client):
+    # Hiding a button is not authorization: the secure UI sends the same request and the server denies.
+    token = sign_in(client).json["csrf_token"]
+    target = access_denied_record(client)
+    page = client.get("/audit").text
+    assert f'data-delete-url="/admin/audit-logs/{target["id"]}"' in page
+    response = client.delete(f"/admin/audit-logs/{target['id']}", headers={"X-CSRF-Token": token})
+    assert response.status_code == 403 and "yetkiniz yok" in response.json["message"]
+
+
+def test_baseline_audit_page_has_no_delete_button(tmp_path):
+    client = create_app(CONFIG, instance_path=str(tmp_path)).test_client()
+    sign_in(client)
+    assert "data-delete-url" not in client.get("/audit").text
