@@ -8,7 +8,7 @@ GitHub: [emirhanok1/LogGuard](https://github.com/emirhanok1/LogGuard) — özel 
 
 ## Mevcut durum
 
-**Faz 4: collector bütünlük zinciri ve doğrulayıcı tamamlandı (B payı).** HMAC-SHA256 zarf zinciri, tek yazıcı + sıra atama + idempotent alım, ayrı checkpoint ve açıklanabilir anomali doğrulayıcısı uygulandı; E03–E09 sentetik zincirlerle ölçüldü ve hepsi PASS (docs/12). Zincir anahtarı collector güven alanındadır, web config'de yoktur. Canlı web → collector alım entegrasyonu (A'nın payı) ve OS-hesabı ayrımı henüz yapılmadı; genel tespit oranı iddiası yok.
+**Faz 4: collector bütünlük zinciri ve doğrulayıcı tamamlandı (B payı).** HMAC-SHA256 zarf zinciri, tek yazıcı + sıra atama + idempotent alım, ayrı checkpoint ve açıklanabilir anomali doğrulayıcısı uygulandı; E03–E09 sentetik zincirlerle ölçüldü ve hepsi PASS (docs/12). Zincir anahtarı collector güven alanındadır, web config'de yoktur. Canlı web → collector alımı (A) 9 Aralık'ta eklendi: web olayları ayrı collector sürecine kaynak token'ıyla iletir, karşılaştırma (`--reconcile`) uygulamadan silinen kaydı collector'dan kanıtlar (E11, PASS). OS-hesabı ayrımı yapılmadı; genel tespit oranı iddiası yok.
 
 **Faz 3: güvenli sürüm ve sistem korumasının dosya-sistemi katmanı tamamlandı.** Faz 2'de normal kullanıcının seçilen sentetik audit kaydını silebildiği gerçek HTTP ve tarayıcı deneyleriyle gösterilmişti. Faz 3'te aynı işlev `secure` modda sunucu tarafı işlem yetkilendirmesiyle düzeltildi: aynı istek 403 `audit_delete_denied` alır, hedef kayıt korunur ve `AUDIT_DELETE_DENIED` olayı yazılır (E02, ölçüldü). Erişim ayrımının dosya-sistemi katmanı ölçüldü: web kimliği kilitli collector deposuna yazamaz ve web config'de collector anahtarı yoktur (E10-light). Collector, HMAC zinciri ve kriptografik doğrulayıcı (Faz 4) henüz uygulanmadı; genel tespit oranı iddiası yok.
 
@@ -76,6 +76,24 @@ Güvenli modda hiçbir uygulama rolü audit kaydı silemez: normal kullanıcı r
 # E03-E09: HMAC zinciri, checkpoint ve dogrulayici anomali tespitleri (sentetik zincirler).
 .\.venv\Scripts\python.exe scripts/run_phase4_integrity.py
 ```
+
+Canlı entegrasyon (komutlar repo kökünden; her laboratuvar modu için ayrı collector deposu):
+
+```powershell
+# 1. terminal: collector; HMAC anahtarı ve zincir yalnızca bu süreçte
+.\.venv\Scripts\python.exe -m logguard.collector --store runtime/collector-vulnerable
+
+# 2. terminal: web, her olayı collector'a iletir; başlangıçta veritabanı yolunu yazar
+.\.venv\Scripts\python.exe -m logguard --vulnerable --collector
+
+# Saldırıdan sonra: zinciri doğrula ve uygulama veritabanıyla karşılaştır
+.\.venv\Scripts\python.exe -m logguard.collector --store runtime/collector-vulnerable --reconcile <web'in yazdığı veritabanı yolu>
+
+# E11: aynı akışın iki modda tekrarlanabilir ölçümü
+.\.venv\Scripts\python.exe scripts/run_phase4_e11.py
+```
+
+`--reset-lab` sonrası uygulama veritabanı boşalır; eski collector deposuyla karşılaştırma bütün eski olayları "eksik" gösterir. Sıfırlamadan sonra yeni bir `--store` kullanın.
 
 Collector ayrı güven alanıdır: HMAC zincir anahtarı yalnızca collector'da tutulur, web config'de yoktur (Faz 3 E10-light bunu ölçer). Kod [src/logguard/collector/](src/logguard/collector/), zarf sözleşmesi [contracts/envelope-v1.schema.json](contracts/envelope-v1.schema.json). Çalışma-zamanı deposu, checkpoint ve anahtar Git'e alınmaz.
 

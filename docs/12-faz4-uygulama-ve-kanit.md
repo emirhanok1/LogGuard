@@ -1,6 +1,6 @@
 # Faz 4: bütünlük zinciri, checkpoint ve doğrulayıcı
 
-Durum: **collector zinciri, checkpoint ve doğrulayıcı uygulandı; E03–E09 ölçüldü**. Tarih: 6 Aralık 2026. Canlı web → collector alım entegrasyonu (A'nın payı) ve OS-hesabı ayrımı bu belgede gösterilmez.
+Durum: **collector zinciri, checkpoint ve doğrulayıcı uygulandı; E03–E09 ölçüldü** (6 Aralık 2026, B). **Canlı web → collector alımı ve karşılaştırma uygulandı; E11 ölçüldü** (9 Aralık 2026, A; bölüm 8). OS-hesabı ayrımı yapılmadı.
 
 ## 1. Kapsam ve sınır
 
@@ -67,4 +67,45 @@ Yeni 13 test (test_collector.py): zincir kurulumu/sıra/prev_tag/etiket; idempot
 ## 7. İster matrisi ve devir
 
 - **R05** (sistem seviyesi önlem): bütünlük/sonradan tespit katmanı uygulandı; dosya-sistemi erişim ayrımıyla (Faz 3 E10-light) birlikte. OS-hesabı/konteyner ayrımı hâlâ ortam kararı.
-- Sıradaki iş (A — entegrasyon): web `record_event` akışını collector'a kimliği doğrulanmış yerel alımla bağla; anahtar web'e verilmez. Sonra **Faz 5** birlikte: E01–E10'u tek karşılaştırma tablosunda topla, normal senaryodaki yanlış alarmı raporla; **Faz 6** rapor + sunum.
+- A entegrasyonu 9 Aralık'ta tamamlandı (bölüm 8, E11). Sıradaki: **Faz 5** birlikte: E01–E10'u tek karşılaştırma tablosunda topla, normal senaryodaki yanlış alarmı raporla; **Faz 6** rapor + sunum.
+
+## 8. Canlı entegrasyon ve karşılaştırma (A, 9 Aralık)
+
+Faz 2'deki saldırı uygulamanın kendi SQLite deposundan kayıt siler. E04–E07 collector zincirinin kendisine yapılan müdahaleyi yakalar; bu saldırıyı ise ancak web olaylarını oluştuğu anda collector'a göndermek ve iki depoyu karşılaştırmak yakalar.
+
+```mermaid
+sequenceDiagram
+    actor U as Test kullanıcısı
+    participant W as Web uygulaması
+    participant D as Uygulama SQLite
+    participant C as Collector (ayrı süreç)
+    actor A as Denetçi
+    U->>W: Korunan rapora erişim denemesi
+    W->>D: ACCESS_DENIED yaz
+    W->>C: Aynı olay (kaynak token'ı ile)
+    C->>C: Doğrula, seq + HMAC zincirine ekle, checkpoint
+    U->>W: DELETE /admin/audit-logs/{id} (zafiyetli mod)
+    W->>D: Kaydı sil (loglanmaz)
+    A->>C: --reconcile uygulama DB'si
+    C-->>A: missing_in_app_store: ACCESS_DENIED (seq, aktör, zaman)
+```
+
+- **Ayrı süreç:** `python -m logguard.collector` yalnızca `127.0.0.1:5001`'de, tek iş parçacığıyla çalışır (tek yazıcı). HMAC anahtarı, zincir ve checkpoint bu süreçtedir; web süreci bunlara erişmez ([server.py](../src/logguard/collector/server.py)).
+- **Kaynak kimliği:** Web, olayı `Authorization: Bearer <token>` ile gönderir. Token `runtime/intake.token` dosyasındadır ve yalnızca kaynağı tanıtır; zincir anahtarı değildir (ADR-002). Yanlış token 401 alır ve zincire hiçbir şey yazılmaz.
+- **İletim:** `record_event` olayı önce uygulama deposuna yazar, sonra collector'a gönderir ([audit.py](../src/logguard/audit.py)). Collector kapalıysa uygulama çalışmaya devam eder ve uyarı loglar; o olay yalnızca değiştirilebilir uygulama deposunda kalır (ADR-007, dayanıklı kuyruk yok).
+- **Karşılaştırma:** `--reconcile` önce zinciri doğrular, sonra uygulama deposunu salt okunur açar. Collector'da olup uygulamada olmayan olaylar `missing_in_app_store`, uygulamada olup collector'a hiç ulaşmayanlar `not_in_collector` olarak raporlanır ([reconcile.py](../src/logguard/collector/reconcile.py)). Otomatik "saldırgan" hükmü verilmez.
+
+### Ölçülen E11
+
+Komut: `.\.venv\Scripts\python.exe scripts/run_phase4_e11.py`. Web ve collector gerçek loopback HTTP servisleri olarak çalışır; veri sentetik ve tek kullanımlıktır. [result.json](../evidence/phase4-e11/result.json).
+
+| Varyant | Silme isteği | Uygulama deposunda hedef | Collector zinciri | Karşılaştırma | Sonuç |
+| --- | --- | --- | --- | --- | --- |
+| vulnerable | HTTP 200 | 0 (silindi) | Doğrulandı; LOGIN, ACCESS_DENIED, LOGOUT | `missing_in_app_store`: hedef ACCESS_DENIED | PASS |
+| secure | HTTP 403 | 1 (korundu) | Doğrulandı; AUDIT_DELETE_DENIED dahil | Temiz | PASS |
+
+Böylece aynı saldırı için iki savunma katmanı ayrı ayrı gösterilir: güvenli kod silmeyi **önler** (E02); zafiyetli kod çalışsa bile ayrı collector silinen kaydı **tespit eder** (E11).
+
+Testler: [tests/test_integration.py](../tests/test_integration.py) (4 test: zafiyetli silmenin tespiti, güvenli modda temiz karşılaştırma, yanlış token reddi, collector kapalıyken web'in çalışması). Windows'ta `python -m pytest` → 74 passed, 1 failed (bilinen POSIX dosya izni testi).
+
+Sınırlar: tespit, olayın silinmeden önce collector'a ulaşmasına bağlıdır. Tek iş parçacıklı yerel collector, yanıtı kapatmayan bir istemci yüzünden bekleyebilir (laboratuvar sınırı). Web ve collector aynı OS hesabında çalışır.

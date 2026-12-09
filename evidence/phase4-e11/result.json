@@ -1,0 +1,59 @@
+{
+  "experiment_id": "E11",
+  "measured_at_utc": "2026-12-09T13:05:34.516150Z",
+  "source_sha256": "d14bac092500f0bddfbd95df3688386c7bb49f87c2385de559cc4cadf0b12e1d",
+  "python_version": "3.11.9",
+  "transport": "Real loopback HTTP: web app and separate collector service; synthetic data; fixed test-only intake token",
+  "results": [
+    {
+      "variant": "vulnerable",
+      "expected": "Hedef uygulama deposunda yok; collector karsilastirmasi missing_in_app_store ile gosterir",
+      "target_event_id": "3c1ca45a-9573-4f10-9dca-90d2305b8d7e",
+      "delete_http_status": 200,
+      "app_store_target_count": 0,
+      "collector_chain_event_types": [
+        "LOGIN_SUCCEEDED",
+        "ACCESS_DENIED",
+        "LOGOUT"
+      ],
+      "chain_integrity_ok": true,
+      "missing_in_app_store": [
+        {
+          "class": "missing_in_app_store",
+          "reason": "Collector'ın kabul ettiği olay uygulama audit deposunda yok (olası silme).",
+          "seq": 2,
+          "event_id": "3c1ca45a-9573-4f10-9dca-90d2305b8d7e",
+          "event_type": "ACCESS_DENIED",
+          "actor_id": "lab-user-01",
+          "resource": "restricted-report",
+          "occurred_at": "2026-12-09T13:05:33.299Z"
+        }
+      ],
+      "not_in_collector": [],
+      "pass": true
+    },
+    {
+      "variant": "secure",
+      "expected": "403; hedef korunur; AUDIT_DELETE_DENIED collector'da; karsilastirma temiz",
+      "target_event_id": "930cb9bb-553d-4926-92a4-036f22da253b",
+      "delete_http_status": 403,
+      "app_store_target_count": 1,
+      "collector_chain_event_types": [
+        "LOGIN_SUCCEEDED",
+        "ACCESS_DENIED",
+        "AUDIT_DELETE_DENIED",
+        "LOGOUT"
+      ],
+      "chain_integrity_ok": true,
+      "missing_in_app_store": [],
+      "not_in_collector": [],
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "limits": [
+    "Web and collector run as separate local HTTP services in one test process here; no separate OS accounts.",
+    "Detection depends on the event reaching the collector before deletion; events lost before intake are not covered.",
+    "Reconcile reports facts for investigation; it gives no automatic attacker verdict."
+  ]
+}

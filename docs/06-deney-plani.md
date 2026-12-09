@@ -1,6 +1,6 @@
 # Deney planı
 
-**Bu tablo deney planını içerir.** E01 Faz 2'de gerçek HTTP/SQLite ve ayrı tarayıcı akışıyla çalıştırıldı; [sonuç](10-faz2-uygulama-ve-kanit.md). E02 (güvenli silme reddi) ve E10 (erişim-ayrımının dosya-sistemi katmanı) Faz 3'te gerçek loopback HTTP/dosya-sistemi deneyleriyle ölçüldü; [sonuç](11-faz3-uygulama-ve-kanit.md). E03–E09 (collector bütünlük/idempotentlik deneyleri) Faz 4'te sentetik zincirlerle ölçüldü ve hepsi PASS; [sonuç](12-faz4-uygulama-ve-kanit.md). Nihai karşılaştırma tablosu ve canlı entegrasyon sonucu Faz 5'te birleştirilecek.
+**Bu tablo deney planını içerir.** E01 Faz 2'de gerçek HTTP/SQLite ve ayrı tarayıcı akışıyla çalıştırıldı; [sonuç](10-faz2-uygulama-ve-kanit.md). E02 (güvenli silme reddi) ve E10 (erişim-ayrımının dosya-sistemi katmanı) Faz 3'te gerçek loopback HTTP/dosya-sistemi deneyleriyle ölçüldü; [sonuç](11-faz3-uygulama-ve-kanit.md). E03–E09 (collector bütünlük/idempotentlik deneyleri) Faz 4'te sentetik zincirlerle ölçüldü ve hepsi PASS; [sonuç](12-faz4-uygulama-ve-kanit.md). E11 (canlı web → collector alımı ve karşılaştırma) 9 Aralık'ta gerçek loopback HTTP ile ölçüldü, iki varyantta da PASS; [sonuç](12-faz4-uygulama-ve-kanit.md). Nihai karşılaştırma tablosu Faz 5'te birleştirilecek.
 
 | ID | Varyant / aktör | İşlem | Beklenen sonuç | Kontrol türü |
 | --- | --- | --- | --- | --- |
@@ -14,6 +14,7 @@
 | E08 | Alım / aynı kaynak | Aynı event_id ve içerikle yeniden gönder | Yeni satır yok, aynı alındı cevabı | İdempotent alım — ölçüldü, PASS |
 | E09 | Alım / aynı kaynak | Aynı event_id, farklı içerik | Çatışma reddi/uyarısı | Önleme / alım uyarısı — ölçüldü, PASS |
 | E10 | Web süreci kimliği | Collector dosyasına doğrudan yazmayı dene | İşletim sistemi erişim reddi | Sistem koruması — **dosya-sistemi katmanı ölçüldü (EACCES); OS-hesabı ayrımı Faz 4** |
+| E11 | Güvensiz ve güvenli / user, collector açık | E01/E02 isteği; ardından `--reconcile` | Güvensizde silinen ACCESS_DENIED `missing_in_app_store` olarak bulunur; güvenlide ret collector'da, karşılaştırma temiz | Sonradan tespit (bağımsız kayıt) — ölçüldü, PASS |
 
 Zaman kalırsa: akış kesintisi (heartbeat tanımlanırsa), eşzamanlı alım, süreç çökmesi, meşru zincir geçişi ve rotasyon. Rotasyon uygulanırsa normal rotasyon testi zorunlu hale gelir. Checkpoint sonrası onaylanmamış kuyruk, bozulma ile aynı şey değildir.
 

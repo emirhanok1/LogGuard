@@ -20,8 +20,9 @@ Kod `src/logguard/collector/` altındadır; bu dizin yalnızca bu belgeyi ve ça
 - Sözleşme: [contracts/envelope-v1.schema.json](../contracts/envelope-v1.schema.json).
 - Deney: `python scripts/run_phase4_integrity.py` (E03–E09); belge [docs/12](../docs/12-faz4-uygulama-ve-kanit.md).
 
-## Kalan iş (A — entegrasyon)
+## Canlı alım (A — 9 Aralık'ta uygulandı)
 
-Web uygulamasının `record_event` olay akışını collector'a kimliği doğrulanmış yerel alımla bağla;
-anahtarı web'e verme. OS-hesabı/konteyner ayrımı ortam kararıdır ve dosya-sistemi katmanının üstüne
-konur. Bu belge, entegrasyon tamamlanınca "canlı alım uygulandı" diye güncellenecek.
+`python -m logguard.collector` collector'ı ayrı süreç olarak `127.0.0.1:5001`'de başlatır; web
+`--collector` ile her olayı kaynak token'ıyla (`runtime/intake.token`, zincir anahtarı değil) iletir.
+`--reconcile <uygulama DB>` zinciri doğrular ve uygulamadan silinmiş olayları raporlar. Ölçüm: E11,
+[docs/12 bölüm 8](../docs/12-faz4-uygulama-ve-kanit.md). OS-hesabı/konteyner ayrımı yapılmadı.

@@ -7,7 +7,7 @@
 | 1. Kapsam, kaynaklar ve temel kurulum | A | Belgeler + sözleşme + çalışan iskelet + doğrulama | Hazır; sonuçlar docs/09'da |
 | 2. Güvensiz uygulama ve PoC | A | Sentetik olay üretimi ve yetkisiz silme kanıtı | Tamamlandı; sonuçlar docs/10'da |
 | 3. Güvenli işlev ve sistem koruması | B | Aynı isteğe ret, kod diff'i, erişim ayrımı kanıtı | Tamamlandı; sonuçlar docs/11'de |
-| 4. Bütünlük ve temel anomali | B → A | Zincir/checkpoint doğrulama, entegrasyon | B payı tamamlandı (docs/12); A entegrasyonu kaldı |
+| 4. Bütünlük ve temel anomali | B → A | Zincir/checkpoint doğrulama, entegrasyon | Tamamlandı: B payı 6 Aralık, A entegrasyonu 9 Aralık (docs/12, E11) |
 | 5. Karşılaştırmalı deney | A + B | Gerçek sonuçlar ve tekrar kurulabilir kanıtlar | Başlamadı |
 | 6. Rapor ve sunum | A + B | İster matrisi kapanmış teslim paketi | Başlamadı |
 
@@ -85,4 +85,12 @@ Commit:
 - Tamamlanan: zafiyetli modda silme artık loglanmıyor (CWE-862 + CWE-778). E01 denetçi görünümünü (`auditor-after.json`) ve uygulama dışında kalan tek izi (web sunucusu erişim günlüğü satırı, `residual_trace`) da ölçüyor. Güvenli mod ve collector değişmedi. Şema değişmedi; `AUDIT_DELETE_REQUESTED/SUCCEEDED` türleri şemada kaldı ama artık üretilmiyor.
 - Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 70 passed, 1 failed (`test_collector.py::test_key_is_written_private...`: POSIX dosya izni kontrolü, bu değişiklikten önce de Windows'ta başarısızdı). `python scripts/run_phase2_e01.py` → PASS; görünür toplam 2 → 1, denetçi görünümünde hedef ve silme izi yok.
 - Kalan iş: `evidence/phase2-browser/` ekranlarını güncel sürümle yeniden çek; ardından collector canlı entegrasyonu + "collector'da var, uygulama DB'sinde yok" karşılaştırması (A), Faz 5, Faz 6.
+- Commit: doğrudan `main`.
+
+## Faz 4 entegrasyon devri (A, 9 Aralık)
+
+- Tamamlanan: collector ayrı yerel HTTP süreci (`python -m logguard.collector`, tek yazıcı, kaynak token'ı ile alım); web `--collector` ile her olayı collector'a iletir, anahtar web'de yok; `--reconcile` zinciri doğrulayıp uygulamadan silinen olayları `missing_in_app_store` olarak raporlar.
+- Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 74 passed, 1 failed (bilinen POSIX dosya izni testi). `python scripts/run_phase4_e11.py` → vulnerable ve secure PASS.
+- Bilinen sınır: collector kapalıyken üretilen olay yalnızca uygulama deposunda kalır (kuyruk yok); checkpoint ve anahtar hâlâ zincirle aynı klasörde; OS-hesabı ayrımı yok.
+- Sıradaki somut iş: checkpoint/anahtarı ayrı klasöre al, küçük düzeltmeler (büyük ID 500 hatası, Windows izin testi, eski ifadeler), tarayıcı ekranlarını yeniden çek; sonra Faz 5 tablosu ve Faz 6 rapor + sunum.
 - Commit: doğrudan `main`.
