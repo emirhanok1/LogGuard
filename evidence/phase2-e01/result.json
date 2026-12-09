@@ -1,22 +1,23 @@
 {
   "experiment_id": "E01",
-  "run_id": "fabe4f69-daa7-4f07-ac1a-e97f63e66750",
-  "measured_at_utc": "2026-12-02T14:41:50.426883Z",
-  "source_sha256": "758de079dc30ed4c4975fc4c7731b7abb00e898292501267d6568a6bafe05ad0",
+  "run_id": "5364fd4b-d1ee-444e-9248-1ca93564e974",
+  "measured_at_utc": "2026-12-09T12:37:48.524372Z",
+  "source_sha256": "cb43c2d8a79a17d09db4318903304543464d0a8e082f736ac84627a05cb2e9eb",
   "python_version": "3.11.9",
   "transport": "Real HTTP over loopback; isolated synthetic SQLite database",
   "actor": {
     "id": "lab-user-01",
     "role": "user"
   },
-  "target_event_id": "7fa4ed83-0d08-49a9-ad20-76b563640140",
+  "target_event_id": "be19d150-2013-4ec7-8874-008df67a54e6",
   "target_record_id": 2,
   "http_statuses": {
     "login": 200,
     "restricted_report": 403,
     "delete": 200,
     "logout": 200,
-    "audit_after_logout": 401
+    "audit_after_logout": 401,
+    "auditor_login": 200
   },
   "database_target_count": {
     "before": 1,
@@ -24,12 +25,21 @@
   },
   "visible_count": {
     "before": 2,
-    "after": 3
+    "after": 1
   },
-  "deletion_trace_remaining": true,
+  "deletion_audited_by_app": false,
+  "auditor_view": {
+    "target_visible": false,
+    "deletion_events": 0,
+    "records": 3
+  },
+  "residual_trace": {
+    "web_server_access_log": "127.0.0.1 - - [09/Dec/2026 15:37:48] \"DELETE /admin/audit-logs/2 HTTP/1.1\" 200 -"
+  },
   "result": "PASS",
   "limits": [
-    "Only the target audit record disappeared; deletion traces remain.",
+    "The target left the app audit store and the auditor's view; the deletion was not audited (CWE-778).",
+    "The web server's HTTP access log still records the DELETE request; total invisibility is not claimed.",
     "No collector, HMAC or secure variant was tested.",
     "HTTP and database evidence; this run does not claim browser verification."
   ]

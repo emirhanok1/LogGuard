@@ -8,7 +8,7 @@ Araştırma sorusu: Web uygulaması denetim kayıtlarının yetkisiz silinmesi o
 
 Zafiyet: kayıt silme işlevinde işlem düzeyindeki sunucu tarafı yetkilendirme yoktur. Kimliği doğrulanmış sıradan kullanıcı, silememesi gereken kaydı silebilir. Tasarım etiketi CWE-862; T1070 zafiyetin adı değil, iz gizleme davranışıdır [S1, S2].
 
-Kaynak isterler kullanıcının sağladığı ders PDF'sinin 4, 6 ve 7. sayfalarından alınmıştır. PDF bu depoya yüklenmemiştir. Belgede teslim 04.12.2026 olarak geçse de kullanıcı 14.12.2026 olarak güncelledi. Sunum günü henüz ayrıca doğrulanmadı. Öğretim elemanından konu onayı alındığı varsayılmaz.
+Kaynak isterler kullanıcının sağladığı ders PDF'sinin 4, 6 ve 7. sayfalarından alınmıştır. PDF bu depoya yüklenmemiştir. Belgede teslim 04.12.2026 olarak geçse de teslim önce 14.12.2026'ya, ardından **18.12.2026**'ya ertelendi (kullanıcı bildirimi, 9 Aralık). Sunum günü henüz ayrıca doğrulanmadı. Öğretim elemanından konu onayı alındığı varsayılmaz.
 
 ## İster–kanıt matrisi
 
@@ -16,7 +16,7 @@ Kaynak isterler kullanıcının sağladığı ders PDF'sinin 4, 6 ve 7. sayfalar
 | --- | --- | --- | --- | --- | --- |
 | R01 | Web ile doğrudan ilgili ATT&CK tekniği | Web audit silme, üst teknik T1070 | 1–2 | Gerekçe ve HTTP üzerinden yerel demo | Gerekçe ve gerçek demo var; konu onayı varsayılmaz |
 | R02 | Zafiyetli örnek / PoC | İşlem yetkisi eksik silme işlevi | 2 | Kod + sıradan test kullanıcısının sonucu | Faz 2'de uygulandı, E01 geçti |
-| R03 | Saldırgan nasıl gizli kalır? | Bilinen bir olayın audit görünümünden kaldırılması | 2 | Aynı event_id için önce/sonra + kalan izler | Hedef kayıt kaybı ve kalan silme izleri belgelendi |
+| R03 | Saldırgan nasıl gizli kalır? | Bilinen bir olayın audit görünümünden kaldırılması | 2 | Aynı event_id için önce/sonra + kalan izler | 9 Aralık'ta düzeltildi: silme loglanmaz (CWE-778); hedef denetçi görünümünden iz bırakmadan kalkar, yalnızca sunucu erişim günlüğünde iz kalır (E01) |
 | R04 | Düzeltilmiş kod | Aynı uç noktada sunucu yetkilendirmesi | 3 | Kod diff'i, ret cevabı, ret kaydı | Faz 3'te uygulandı; E02 geçti (docs/11) |
 | R05 | Sistem seviyesinde önlem | Ayrı collector, depo izinleri, checkpoint | 3–4 | İzin deneyi + mimari sınırlar | Dosya-sistemi izin katmanı (E10-light) ve collector HMAC zinciri/checkpoint/doğrulayıcı (E03–E09, docs/12) uygulandı; canlı entegrasyon ve OS-hesabı ayrımı kaldı |
 | R06 | Güvensiz → saldırı → güvenli | Demo ve raporun ana sırası | 2–6 | Aynı işlemle karşılaştırma | E01/E02 karşılaştırması kuruldu; nihai tablo Faz 5 |

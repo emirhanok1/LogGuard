@@ -4,7 +4,7 @@
 
 | ID | Varyant / aktör | İşlem | Beklenen sonuç | Kontrol türü |
 | --- | --- | --- | --- | --- |
-| E01 | Güvensiz / user | Bilinen kendi erişim reddi audit kaydını sil | İşlem başarılı, hedef event_id görünümde yok | Zafiyet gösterimi |
+| E01 | Güvensiz / user | Bilinen kendi erişim reddi audit kaydını sil | İşlem başarılı, hedef event_id görünümde yok; silme loglanmaz, denetçi görünümünde iz yok | Zafiyet gösterimi — ölçüldü, PASS (9 Aralık güncellemesi) |
 | E02 | Güvenli / aynı user | E01 ile aynı istek | 403; hedef kayıt korunur; AUDIT_DELETE_DENIED kabulü doğrulanır | Önleme — **ölçüldü, PASS** |
 | E03 | Güvenli / normal kullanım | Login, erişim, logout olayları | Bütünlük doğrulanır; test kümesinde bozulma uyarısı yok | Normal kontrol — ölçüldü, PASS |
 | E04 | Deney deposu kopyası / operatör | Bir olay alanını değiştir | HMAC doğrulama hatası | Sonradan tespit — ölçüldü, PASS |

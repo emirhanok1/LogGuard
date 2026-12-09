@@ -27,7 +27,7 @@ Güvenli olmayan varyant varsayılan veya uzaktan erişilebilir çalışma biçi
 
 ## Devir düzeni
 
-Göreve başlamadan `git status` ve son devir notunu kontrol et; ekipçe commit edilmemiş çalışmanın üstüne yazma. Çalışan sürümü küçük commit'lerle bırak. Dal örnekleri: `phase-2/vulnerable-lab`, `phase-3/secure-audit`. `main` çalışan temeli tutar.
+Göreve başlamadan `git status` ve son devir notunu kontrol et; ekipçe commit edilmemiş çalışmanın üstüne yazma. Çalışan sürümü küçük commit'lerle bırak. Çalışma doğrudan `main` üzerinde yapılır; ayrı dal açılmaz, başlamadan `git pull`.
 
 ```text
 Faz / sorumlu:
@@ -53,7 +53,7 @@ Commit:
 - Kontroller: 47 pytest testi; gerçek loopback HTTP + SQLite E01; ayrı tarayıcı giriş → 403 → silme → görünüm → çıkış akışı. Sonuçlar docs/10 ve evidence altında.
 - Çalıştırma: `python -m logguard --vulnerable` (proje sanal ortamında).
 - Tekrarlama: `python scripts/run_phase2_e01.py`; yalnızca kendi yerel sunucusunu/verisini kullanır.
-- Bilinen sınır: baseline modu yalnızca silme deneyini kapatır, nihai güvenli sürüm değildir. Collector/HMAC/checkpoint yok; silme isteği ve sonucu iz bırakır.
+- Bilinen sınır: baseline modu yalnızca silme deneyini kapatır, nihai güvenli sürüm değildir. Collector/HMAC/checkpoint yok. (9 Aralık'ta değişti: silme artık audit'e yazılmıyor; aşağıdaki düzeltme devrine bakın.)
 - Sıradaki somut iş **Faz 3**: `web.delete_audit_log` işlevini aynı istek üzerinde sunucu tarafı işlem yetkilendirmesiyle düzelt; ret olayını doğrula; ayrı depo/collector güven alanını kur ve izin deneyini yap. Auditor okuma rolü olarak kalır. Kaynak şemasına uygulamadan `seq`/`tag` ekleme.
 - HTTP karşılaştırma isteği: `evidence/phase2-request-template.json`; gerçek cookie ve CSRF değeri yeniden girişten alınır, Git'e yazılmaz.
 
@@ -77,3 +77,12 @@ Commit:
 - Bilinen sınır / risk: canlı web → collector alımı yapılmadı (A'nın entegrasyonu); OS-hesabı/konteyner ayrımı yapılmadı (dosya-sistemi katmanı Faz 3'te); anahtar+checkpoint birlikte ele geçirilirse yeniden yazım saptanamaz.
 - Sıradaki somut iş: **A entegrasyonu** (web olay akışını collector'a bağla, anahtarı web'e verme), ardından **Faz 5** birlikte (E01–E10 karşılaştırma tablosu, yanlış alarm raporu) ve **Faz 6** (rapor + sunum).
 - Commit: aynı çalışma dalı; `main`'e birleştirme ekip kararı.
+
+## Faz 2 düzeltmesi: gizli kalma senaryosu (9 Aralık)
+
+- Faz / sorumlu: Faz 2 düzeltmesi / A. Faz 3–4, `phase-3/secure-audit` dalından `main`'e fast-forward ile alındı.
+- Sorun: zafiyetli silme kendi `AUDIT_DELETE_REQUESTED/SUCCEEDED` kayıtlarını yazıyordu; saldırgan bir kaydı silerken iki yeni iz bırakıyordu. Ders PDF'si "saldırganın nasıl gizli kaldığını gösteren senaryo" istediği için bu, isteri karşılamıyordu.
+- Tamamlanan: zafiyetli modda silme artık loglanmıyor (CWE-862 + CWE-778). E01 denetçi görünümünü (`auditor-after.json`) ve uygulama dışında kalan tek izi (web sunucusu erişim günlüğü satırı, `residual_trace`) da ölçüyor. Güvenli mod ve collector değişmedi. Şema değişmedi; `AUDIT_DELETE_REQUESTED/SUCCEEDED` türleri şemada kaldı ama artık üretilmiyor.
+- Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 70 passed, 1 failed (`test_collector.py::test_key_is_written_private...`: POSIX dosya izni kontrolü, bu değişiklikten önce de Windows'ta başarısızdı). `python scripts/run_phase2_e01.py` → PASS; görünür toplam 2 → 1, denetçi görünümünde hedef ve silme izi yok.
+- Kalan iş: `evidence/phase2-browser/` ekranlarını güncel sürümle yeniden çek; ardından collector canlı entegrasyonu + "collector'da var, uygulama DB'sinde yok" karşılaştırması (A), Faz 5, Faz 6.
+- Commit: doğrudan `main`.

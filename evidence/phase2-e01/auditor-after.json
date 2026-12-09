@@ -1,0 +1,40 @@
+{
+  "records": [
+    {
+      "actor_id": "lab-auditor-01",
+      "event_id": "313cfd40-9f2d-493a-8b20-3fd464f6d39e",
+      "event_type": "LOGIN_SUCCEEDED",
+      "id": 4,
+      "occurred_at": "2026-12-09T12:37:48.485Z",
+      "outcome": "SUCCESS",
+      "request_id": "90d08404-7805-4da9-9254-1523fb322468",
+      "resource": "session",
+      "schema_version": 1,
+      "source_id": "web-lab"
+    },
+    {
+      "actor_id": "lab-user-01",
+      "event_id": "c5186325-fe1c-4241-8ff7-91864464007c",
+      "event_type": "LOGOUT",
+      "id": 3,
+      "occurred_at": "2026-12-09T12:37:48.303Z",
+      "outcome": "SUCCESS",
+      "request_id": "a758727b-a60b-46b7-9e58-fb77d480f8e6",
+      "resource": "session",
+      "schema_version": 1,
+      "source_id": "web-lab"
+    },
+    {
+      "actor_id": "lab-user-01",
+      "event_id": "01fb6898-fd44-4d94-97dd-3ee51757ec5a",
+      "event_type": "LOGIN_SUCCEEDED",
+      "id": 1,
+      "occurred_at": "2026-12-09T12:37:48.247Z",
+      "outcome": "SUCCESS",
+      "request_id": "5a6831ed-bd46-4eac-bfb6-e22d51a97cf0",
+      "resource": "session",
+      "schema_version": 1,
+      "source_id": "web-lab"
+    }
+  ]
+}

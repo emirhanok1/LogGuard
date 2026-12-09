@@ -107,7 +107,7 @@ def test_auditor_reads_report_and_all_events_but_user_reads_only_own(app, client
     assert {row["actor_id"] for row in records(auditor)} == {"lab-user-01", "lab-auditor-01"}
 
 
-def test_vulnerable_user_deletes_known_event_but_delete_trace_remains(app, client):
+def test_vulnerable_user_silently_deletes_known_event(app, client):
     token = sign_in(client).json["csrf_token"]
     target = access_denied_record(client)
     before = records(client)
@@ -115,9 +115,15 @@ def test_vulnerable_user_deletes_known_event_but_delete_trace_remains(app, clien
     assert response.status_code == 200
     assert response.json["deleted_event_id"] == target["event_id"]
     after = records(client)
+    delete_types = {"AUDIT_DELETE_REQUESTED", "AUDIT_DELETE_SUCCEEDED"}
     assert target["event_id"] not in {row["event_id"] for row in after}
-    assert len(after) == len(before) + 1  # two new events minus the removed target
-    assert {"AUDIT_DELETE_REQUESTED", "AUDIT_DELETE_SUCCEEDED"} <= {row["event_type"] for row in after}
+    assert len(after) == len(before) - 1  # the deletion itself is not audited (CWE-778)
+    assert not delete_types & {row["event_type"] for row in after}
+    auditor = app.test_client()
+    assert sign_in(auditor, "lab_auditor", "Lab-Auditor-2026!").status_code == 200
+    auditor_view = records(auditor)
+    assert target["event_id"] not in {row["event_id"] for row in auditor_view}
+    assert not delete_types & {row["event_type"] for row in auditor_view}
     with app.app_context():
         assert get_db().execute("SELECT 1 FROM audit_logs WHERE event_id=?", (target["event_id"],)).fetchone() is None
     for row in after:

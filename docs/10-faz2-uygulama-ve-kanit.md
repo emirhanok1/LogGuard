@@ -1,23 +1,21 @@
 # Faz 2: güvensiz web uygulaması ve kontrollü iz gizleme
 
-Durum: **yerel laboratuvar uygulaması ve E01 deneyi tamamlandı**. Tarih: 2 Aralık 2026. Faz 3 güvenli uygulama ve Faz 4 collector/HMAC koruması henüz yoktur.
+Durum: **yerel laboratuvar uygulaması ve E01 deneyi tamamlandı**. İlk sürüm: 2 Aralık 2026. **Güncelleme 9 Aralık 2026:** ilk sürümde silme işlemi kendi `AUDIT_DELETE_REQUESTED/SUCCEEDED` kayıtlarını yazıyordu; saldırgan bir kaydı silerken yerine iki yeni iz bırakıyor, yani gizli kalmıyordu. Ders isteri ("saldırgan nasıl gizli kalır") için zafiyetli sürüm silmeyi artık denetim kaydına yazmaz (CWE-778) ve E01 yeniden ölçüldü.
 
 ## 1. Zafiyetin kesin tanımı
 
-**Kimliği doğrulanmış sıradan kullanıcı, web uygulamasının kayıt yönetimi işlevinde sunucu tarafı işlem yetkilendirmesi eksik olduğu için uygulama denetim kaydını silebilmektedir (CWE-862).**
+**Kimliği doğrulanmış sıradan kullanıcı, web uygulamasının kayıt yönetimi işlevinde sunucu tarafı işlem yetkilendirmesi eksik olduğu için uygulama denetim kaydını silebilmektedir (CWE-862). Silme işleminin kendisi denetim kaydına yazılmadığı için (CWE-778) bu işlem uygulama içinde iz bırakmaz.**
 
-Kod: [web.py](../src/logguard/web.py), `delete_audit_log`. İşlev oturum ve CSRF kontrolünden geçer, yalnızca açıkça seçilen `vulnerable` modunda çalışır; fakat bu modda işlemin rol/yetki kontrolü kasıtlı olarak yoktur. Veritabanı sorguları parametrelidir; hedeflenen açık SQL injection değildir.
+Kod: [web.py](../src/logguard/web.py), `delete_audit_log`. İşlev oturum ve CSRF kontrolünden geçer, yalnızca açıkça seçilen `vulnerable` modunda çalışır; fakat bu modda işlemin rol/yetki kontrolü ve silme işleminin loglanması kasıtlı olarak yoktur. Veritabanı sorguları parametrelidir; hedeflenen açık SQL injection değildir.
 
 Gerçek işlevin ilgili bölümü:
 
 ```python
 with connection:
-    record_event("AUDIT_DELETE_REQUESTED", f"audit:{log_id}", "REQUESTED", actor_id=g.user["id"], commit=False)
     connection.execute("DELETE FROM audit_logs WHERE id=?", (log_id,))
-    record_event("AUDIT_DELETE_SUCCEEDED", f"audit:{log_id}", "SUCCESS", actor_id=g.user["id"], commit=False)
 ```
 
-Bu parça tek başına bağımsız çalışan PoC değildir; mod, oturum ve CSRF kontrolleri aynı dosyada yukarıdadır. Eksik olan işlem yetkilendirmesi Faz 3'te aynı işlev üzerinde düzeltilecek. [S2–S3](07-kaynakca.md).
+Bu parça tek başına bağımsız çalışan PoC değildir; mod, oturum ve CSRF kontrolleri aynı dosyada yukarıdadır. Eksik işlem yetkilendirmesi Faz 3'te aynı işlev üzerinde düzeltildi ([docs/11](11-faz3-uygulama-ve-kanit.md)). [S2, S3, S11](07-kaynakca.md).
 
 ## 2. Uygulanan parçalar
 
@@ -50,11 +48,15 @@ Betik kendi geçici portlu loopback sunucusunu ve yeni, sentetik instance verisi
 | Silme öncesi hedef | API'de var; SQLite sorgusunda 1 kayıt | before.json + DB sayımı |
 | Aynı user ile silme | HTTP 200 | result.json |
 | Silme sonrası hedef | API'de yok; SQLite sorgusunda 0 kayıt | after.json + DB sayımı |
-| Kalan izler | AUDIT_DELETE_REQUESTED ve AUDIT_DELETE_SUCCEEDED var | after.json |
-| Görünür toplam | 2 → 3 | İki olay eklendi, hedef olay çıkarıldı |
+| Silme işleminin audit kaydı | Yok (`AUDIT_DELETE_*` olayı yazılmadı) | after.json |
+| Görünür toplam | 2 → 1 | Hedef olay çıkarıldı, yeni olay eklenmedi |
 | Çıkış sonrası audit erişimi | HTTP 401 | result.json |
+| Denetçinin görünümü | Hedef yok, silme olayı yok; yalnızca normal giriş/çıkış kayıtları (3 kayıt) | auditor-after.json |
+| Uygulama dışında kalan iz | Web sunucusunun HTTP erişim günlüğünde tek satır: `"DELETE /admin/audit-logs/<id> HTTP/1.1" 200` | result.json `residual_trace` |
 
-Bu, hedef olayın uygulama audit görünümünden kaldırılmasının kanıtıdır. Silme işleminin kendisi ve HTTP erişim izleri kalabilir. Tam görünmezlik, saldırganın bulunamadığı veya bütün sistemde kanıt kalmadığı iddia edilmez. T1070 eşleştirmesi bu seçici iz azaltma davranışı için yapılır [S1].
+Bu, hedef olayın uygulama audit deposundan ve denetçinin görünümünden iz bırakmadan kaldırıldığının kanıtıdır. Kayıtları incelemekle görevli denetçi, saldırganın yalnızca normal giriş/çıkış kayıtlarını görür; reddedilen erişim denemesi ortadan kalkmıştır. Bu, T1070'in "varlığının göstergelerini azaltıp meşru aktivitenin arasına karışma" tanımıyla örtüşür [S1].
+
+Tam görünmezlik iddia edilmez: uygulamanın kontrolü dışındaki web sunucusu erişim günlüğü DELETE isteğini kaydeder. Bu iz, savunmanın neden uygulama veritabanından bağımsız bir log toplama katmanına (collector) ihtiyaç duyduğunu gösterir.
 
 ## 4. Ayrı tarayıcı doğrulaması
 
@@ -66,9 +68,11 @@ Uygulama tarayıcıda açıldı; formdan giriş → korunan raporda 403 → hede
 
 Tarayıcı deneyi ile betik deneyi ayrı çalıştırmalardır; hedef event_id'leri birbiriyle karıştırılmamalıdır. Ekranlar şema veya tasarım maketi değildir.
 
+**Not (9 Aralık):** Bu ekranlar 2 Aralık'taki ilk sürüme aittir; silme sonrası ekranda artık yazılmayan `AUDIT_DELETE_*` satırları görünür. Rapordan önce aynı akış güncel sürümle yeniden çekilmelidir (silme sonrası ekran + denetçi görünümü).
+
 ## 5. Otomatik doğrulama
 
-**47 pytest testi geçti.** Testler olay sözleşmesine ek olarak giriş başarısı/başarısızlığı, parola hash'leri, CSRF ve token yenilenmesi, rolün cookie'den alınmaması, audit okuma ayrımı, hedef kaydın gerçekten kaybolması, silme izlerinin kalması, varsayılan modda silmenin kapalı olması, loopback/Host sınırı, eksik/büyük kayıt kimliği, çıkış ve güvenli kapsamlı reset davranışını kontrol eder.
+**47 pytest testi geçti.** Testler olay sözleşmesine ek olarak giriş başarısı/başarısızlığı, parola hash'leri, CSRF ve token yenilenmesi, rolün cookie'den alınmaması, audit okuma ayrımı, hedef kaydın gerçekten kaybolması, silmenin audit kaydı bırakmaması ve denetçi görünümünde iz olmaması (9 Aralık güncellemesi), varsayılan modda silmenin kapalı olması, loopback/Host sınırı, eksik/büyük kayıt kimliği, çıkış ve güvenli kapsamlı reset davranışını kontrol eder.
 
 İlk çalıştırmada 45 geçti, 2 başarısızdı: güvenilmeyen Host hata sayfasının URL üretimi ve CLI uygulama bağlamı. Hata yanıtı ve CLI bağlamı düzeltildi; iki regresyon ve ardından tüm testler geçti. `pip check` temizdir. Bu testler HMAC veya collector testleri değildir.
 

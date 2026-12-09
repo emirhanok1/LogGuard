@@ -55,7 +55,7 @@ Betik kendi geçici portlu loopback sunucusunu ve yeni, sentetik instance verisi
 | Görünür toplam | 2 → 3 | Ret olayı eklendi, hedef korundu |
 | Çıkış sonrası audit erişimi | HTTP 401 | result.json |
 
-E01 ↔ E02 karşılaştırması: aynı aktör, aynı istek; zafiyetli sürümde hedef kaybolur ve `AUDIT_DELETE_SUCCEEDED` yazılır, güvenli sürümde hedef korunur ve `AUDIT_DELETE_DENIED` yazılır. Bu, önleme (prevention) kanıtıdır; web katmanıyla sınırlıdır.
+E01 ↔ E02 karşılaştırması: aynı aktör, aynı istek; zafiyetli sürümde hedef iz bırakmadan kaybolur (silme loglanmaz, 9 Aralık güncellemesi), güvenli sürümde hedef korunur ve `AUDIT_DELETE_DENIED` yazılır. Bu, önleme (prevention) kanıtıdır; web katmanıyla sınırlıdır.
 
 ## 4. Denetçi rolü
 

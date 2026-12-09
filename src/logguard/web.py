@@ -188,12 +188,11 @@ def delete_audit_log(log_id):
     if record is None:
         abort(404, description="Sentetik denetim kaydı bulunamadı.")
 
-    # INTENTIONAL CWE-862 (vulnerable variant only): authentication and CSRF exist, action
-    # authorization is missing, so a normal lab user can delete an audit record. The secure
-    # variant above replaces this. Never connect this endpoint to a real log source or expose
-    # the lab beyond loopback.
+    # INTENTIONAL CWE-862 + CWE-778 (vulnerable variant only): authentication and CSRF exist,
+    # action authorization is missing and the deletion itself is not audited, so a normal lab
+    # user can silently remove an audit record from the application audit view (T1070 stealth).
+    # The secure variant above replaces this. Never connect this endpoint to a real log source
+    # or expose the lab beyond loopback.
     with connection:
-        record_event("AUDIT_DELETE_REQUESTED", f"audit:{log_id}", "REQUESTED", actor_id=g.user["id"], commit=False)
         connection.execute("DELETE FROM audit_logs WHERE id=?", (log_id,))
-        record_event("AUDIT_DELETE_SUCCEEDED", f"audit:{log_id}", "SUCCESS", actor_id=g.user["id"], commit=False)
     return jsonify(status="deleted", deleted_id=log_id, deleted_event_id=record["event_id"], mode="vulnerable")

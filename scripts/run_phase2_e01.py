@@ -3,6 +3,8 @@
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import logging
+from logging.handlers import BufferingHandler
 from pathlib import Path
 import sqlite3
 import sys
@@ -36,6 +38,11 @@ def run_experiment():
     output = ROOT / "evidence" / "phase2-e01"
     output.mkdir(parents=True, exist_ok=True)
     app = create_app(lab_mode="vulnerable", instance_path=str(instance))
+    # Capture the web server's own HTTP access log: the residual trace outside the app audit.
+    access_log = BufferingHandler(10000)
+    werkzeug_logger = logging.getLogger("werkzeug")
+    werkzeug_logger.setLevel(logging.INFO)
+    werkzeug_logger.addHandler(access_log)
     server = make_server("127.0.0.1", 0, app)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -83,13 +90,29 @@ def run_experiment():
         assert delete_status == 200 and deleted["deleted_event_id"] == target["event_id"]
         assert db_before == 1 and db_after == 0
         assert target["event_id"] not in {row["event_id"] for row in after["records"]}
-        types = {row["event_type"] for row in after["records"]}
-        assert {"AUDIT_DELETE_REQUESTED", "AUDIT_DELETE_SUCCEEDED"} <= types
+        delete_types = {"AUDIT_DELETE_REQUESTED", "AUDIT_DELETE_SUCCEEDED"}
+        assert not delete_types & {row["event_type"] for row in after["records"]}  # CWE-778
+        assert len(after["records"]) == len(before["records"]) - 1
         logout_status, _ = request("/logout", method="POST", csrf=csrf, body={})
         anonymous_status, _ = request("/api/audit-logs")
         assert logout_status == 200 and anonymous_status == 401
+
+        # The auditor, who is supposed to notice the denied access, reviews the audit view.
+        _, data = request("/api/csrf")
+        auditor_status, auditor = request("/login", method="POST", csrf=data["csrf_token"],
+                                          body={"username": "lab_auditor", "password": "Lab-Auditor-2026!"})
+        assert auditor_status == 200 and auditor["user"]["role"] == "auditor"
+        _, auditor_view = request("/api/audit-logs")
+        assert target["event_id"] not in {row["event_id"] for row in auditor_view["records"]}
+        assert not delete_types & {row["event_type"] for row in auditor_view["records"]}
+        request("/logout", method="POST", csrf=auditor["csrf_token"], body={})
+
+        delete_line = f"DELETE /admin/audit-logs/{target['id']} "
+        access_trace = [r.getMessage() for r in access_log.buffer if delete_line in r.getMessage()]
+        assert len(access_trace) == 1  # the only remaining trace lies outside the app audit
         save_json("before.json", before)
         save_json("after.json", after)
+        save_json("auditor-after.json", auditor_view)
         summary = {
             "experiment_id": "E01", "run_id": run_id,
             "measured_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -98,12 +121,16 @@ def run_experiment():
             "actor": {"id": login["user"]["id"], "role": login["user"]["role"]},
             "target_event_id": target["event_id"], "target_record_id": target["id"],
             "http_statuses": {"login": login_status, "restricted_report": denied_status,
-                              "delete": delete_status, "logout": logout_status, "audit_after_logout": anonymous_status},
+                              "delete": delete_status, "logout": logout_status, "audit_after_logout": anonymous_status,
+                              "auditor_login": auditor_status},
             "database_target_count": {"before": db_before, "after": db_after},
             "visible_count": {"before": len(before["records"]), "after": len(after["records"])},
-            "deletion_trace_remaining": True,
+            "deletion_audited_by_app": False,
+            "auditor_view": {"target_visible": False, "deletion_events": 0, "records": len(auditor_view["records"])},
+            "residual_trace": {"web_server_access_log": access_trace[0]},
             "result": "PASS",
-            "limits": ["Only the target audit record disappeared; deletion traces remain.",
+            "limits": ["The target left the app audit store and the auditor's view; the deletion was not audited (CWE-778).",
+                       "The web server's HTTP access log still records the DELETE request; total invisibility is not claimed.",
                        "No collector, HMAC or secure variant was tested.",
                        "HTTP and database evidence; this run does not claim browser verification."],
         }

@@ -9,6 +9,6 @@
 <section class="steps" aria-label="Deney akışı">
   <div><h2>Olay üret</h2><p>Test kullanıcısıyla korunan rapora erişmeyi dene. Erişim reddi audit kaydına yazılır.</p></div>
   <div><h2>İzi karşılaştır</h2><p>Güvensiz modda seçilen sentetik kaydı sil; aynı olay kimliğinin görünümden kaybolduğunu gözle.</p></div>
-  <div><h2>Kalan izleri incele</h2><p>Silme isteği ve sonucu yeni kayıtlar bırakır. Bu deney tam görünmezlik iddia etmez.</p></div>
+  <div><h2>Kalan izleri incele</h2><p>Güvensiz modda silme işleminin kendisi denetim kaydına yazılmaz. Sunucunun HTTP erişim günlüğünde iz kalır; tam görünmezlik iddia edilmez.</p></div>
 </section>
 {% endblock %}

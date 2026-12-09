@@ -25,25 +25,27 @@ Sonraki bütünlük deneyinde operatöre açıkça adlandırılmış test deposu
 
 Tüm bileşenlere yönetici erişimi, collector'ın kötü niyetli davranması, kabul edilmeden önce hiç üretilmeyen olaylar ve uygulamanın doğru olay söylediğinin kanıtı koruma iddiamızın dışında. HMAC değişmezlik, olay doğruluğu veya inkâr edilemezlik garantisi değildir.
 
-## Güvensiz saldırı akışı (Faz 2'de uygulanacak)
+## Güvensiz saldırı akışı (Faz 2'de uygulandı)
 
 ```mermaid
 sequenceDiagram
     actor U as Test kullanıcısı
     participant W as Güvensiz web uygulaması
     participant D as Yerel audit deposu
+    actor A as Denetçi
     U->>W: Kendi hesabıyla giriş
     U->>W: Korunan kaynağa erişim denemesi
     W->>D: ACCESS_DENIED, bilinen event_id
     Note over W,D: Operatör önce durumunu kanıt olarak alır
     U->>W: Aynı audit kaydı için silme isteği
-    Note over W: Oturum var; işlem yetkisi kontrolü yok
+    Note over W: Oturum var; işlem yetkisi kontrolü yok (CWE-862)<br/>silme işlemi loglanmaz (CWE-778)
     W->>D: Seçilen sentetik kaydı sil
     W-->>U: İşlem sonucu
-    Note over W,D: Sonraki görünümde hedef event_id yok
+    A->>W: Denetim kayıtlarını incele
+    W-->>A: Yalnızca normal giriş/çıkış; hedef ve silme izi yok
 ```
 
-"Gizli kaldı" ifadesi yalnızca hedef uygulama audit görünümüne ilişkin olacak. HTTP erişim kayıtları, yedekler, silme isteğinin kaydı veya adli kalıntılar kalabilir. Tam görünmezlik iddia edilmez. Silme işlevinin kendi olayını kaydedip kaydetmediği Faz 2 deney raporunda belirtilir.
+"Gizli kaldı" ifadesi uygulama audit deposu ve denetçinin görünümü için geçerlidir; E01'de ölçüldü ([docs/10](10-faz2-uygulama-ve-kanit.md)). Uygulamanın dışındaki web sunucusu erişim günlüğü DELETE isteğini kaydeder; yedekler veya adli kalıntılar da kalabilir. Tam görünmezlik iddia edilmez.
 
 ## Güvenli işlem ve bağımsız tespit
 

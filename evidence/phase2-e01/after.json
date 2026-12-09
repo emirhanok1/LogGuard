@@ -2,36 +2,12 @@
   "records": [
     {
       "actor_id": "lab-user-01",
-      "event_id": "835e0d1a-25ee-4b2a-827e-7a922c31433d",
-      "event_type": "AUDIT_DELETE_SUCCEEDED",
-      "id": 4,
-      "occurred_at": "2026-12-02T14:41:50.363Z",
-      "outcome": "SUCCESS",
-      "request_id": "914ea2c6-178d-4e96-a2a8-ee45b0f3cd59",
-      "resource": "audit:2",
-      "schema_version": 1,
-      "source_id": "web-lab"
-    },
-    {
-      "actor_id": "lab-user-01",
-      "event_id": "a1e577e9-d781-4dde-b306-508e558b5c92",
-      "event_type": "AUDIT_DELETE_REQUESTED",
-      "id": 3,
-      "occurred_at": "2026-12-02T14:41:50.361Z",
-      "outcome": "REQUESTED",
-      "request_id": "914ea2c6-178d-4e96-a2a8-ee45b0f3cd59",
-      "resource": "audit:2",
-      "schema_version": 1,
-      "source_id": "web-lab"
-    },
-    {
-      "actor_id": "lab-user-01",
-      "event_id": "119043b1-d259-4f14-a041-e1bf216138ab",
+      "event_id": "01fb6898-fd44-4d94-97dd-3ee51757ec5a",
       "event_type": "LOGIN_SUCCEEDED",
       "id": 1,
-      "occurred_at": "2026-12-02T14:41:50.278Z",
+      "occurred_at": "2026-12-09T12:37:48.247Z",
       "outcome": "SUCCESS",
-      "request_id": "714db405-46e9-47c3-b13e-9112b399c00b",
+      "request_id": "5a6831ed-bd46-4eac-bfb6-e22d51a97cf0",
       "resource": "session",
       "schema_version": 1,
       "source_id": "web-lab"

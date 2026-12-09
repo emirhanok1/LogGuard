@@ -2,7 +2,7 @@
 
 **MITRE ATT&CK T1070 Kapsamında Web Uygulamalarında Log Bütünlüğü ve Anomali Tespit Sistemi**
 
-İki kişilik Web Uygulama Güvenliği dersi projesi. Teslim hedefi: **14 Aralık 2026** (kullanıcının bildirdiği güncel tarih).
+İki kişilik Web Uygulama Güvenliği dersi projesi. Teslim hedefi: **18 Aralık 2026** (kullanıcının bildirdiği güncel tarih; önce 14 Aralık'tı).
 
 GitHub: [emirhanok1/LogGuard](https://github.com/emirhanok1/LogGuard) — özel depo.
 
@@ -45,7 +45,7 @@ Sunucu yalnızca `http://127.0.0.1:5000/` üzerinde çalışır. `/health` JSON 
 
 Bu parolalar yalnızca projedeki açıkça tanımlı örnek hesaplarındır. Gerçek hesaplarda kullanılmaz; veritabanında hash olarak tutulur. Yerel oturum anahtarı otomatik üretilir ve Git'e alınmaz.
 
-Manuel deney: `lab_user` ile giriş yap → “Korunan rapor” bağlantısını aç → 403 sonrası “Denetim kayıtlarını incele” → `ACCESS_DENIED` kaydının event_id değerini not et → yalnızca o test kaydını sil → yenile ve aynı event_id'nin yokluğunu karşılaştır. Silme isteği/sonucu kalır; tam görünmezlik iddia edilmez.
+Manuel deney: `lab_user` ile giriş yap → “Korunan rapor” bağlantısını aç → 403 sonrası “Denetim kayıtlarını incele” → `ACCESS_DENIED` kaydının event_id değerini not et → yalnızca o test kaydını sil → yenile ve aynı event_id'nin yokluğunu karşılaştır → çıkış yapıp `lab_auditor` ile gir ve denetçi görünümünde hedefin ve silme izinin olmadığını gör. Silme işlemi uygulama audit'ine yazılmaz (CWE-778); yalnızca sunucu konsolundaki HTTP erişim satırı kalır, tam görünmezlik iddia edilmez.
 
 Sıfırlama için sunucuyu durdurup aşağıdaki komutu çalıştırın, ardından yeniden başlatın:
 
@@ -111,6 +111,6 @@ scripts/           # Sadece yerel hedef kullanan tekrarlanabilir deney
 
 ## Ortak çalışma
 
-`main` çalışan durumu tutar. Küçük çalışma dalları ve açıklayıcı commit'ler kullanın. Göreve başlamadan `docs/05-fazlar-ve-is-devri.md` dosyasını okuyun; bitirince test sonuçlarını ve sıradaki işi yazın. Arkadaşın GitHub kullanıcı adı bilinmediğinden henüz davet gönderilmedi.
+Çalışma doğrudan `main` üzerinde yapılır; ayrı dal açılmaz. Başlamadan `git pull`, açıklayıcı commit'ler kullanın. Göreve başlamadan `docs/05-fazlar-ve-is-devri.md` dosyasını okuyun; bitirince test sonuçlarını ve sıradaki işi yazın. Arkadaşın GitHub kullanıcı adı bilinmediğinden henüz davet gönderilmedi.
 
 Bu eğitim laboratuvarı gerçek kullanıcı verileri, kurum sistemleri veya üretim ortamları için hazırlanmış bir ürün değildir. Anahtarlar, yerel veritabanları ve ham çalışma kayıtları sürüm kontrolüne alınmaz. Lisans seçimi ekip kararı olarak açık bırakıldı.
