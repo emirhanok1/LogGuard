@@ -18,7 +18,7 @@ Faz 2'de gösterilen zafiyet: kimliği doğrulanmış sıradan kullanıcı, kay�
 
 Dosya: [web.py](../src/logguard/web.py), `delete_audit_log` ve yeni `audit_deletion_authorized`.
 
-Yetki kararı açık bir fonksiyona taşındı; böylece güvenli/zafiyetli fark bir mod bayrağı değil, gerçek bir **yetkilendirme kontrolüdür**. Denetim kayıtları her uygulama rolü için salt-ekleme kabul edilir: normal kullanıcı reddedilir, salt-okunur denetçi de reddedilir.
+Yetki kararı açık bir fonksiyona taşındı; güvenli modda her silme isteği bu **yetkilendirme kontrolünden** geçer. Zafiyetli mod, karşılaştırma için bu kontrolü kasıtlı olarak atlar. Denetim kayıtları her uygulama rolü için salt-ekleme kabul edilir: normal kullanıcı reddedilir, salt-okunur denetçi de reddedilir.
 
 ```python
 def audit_deletion_authorized(user):
@@ -32,7 +32,7 @@ if mode == "secure":
         return jsonify(error="audit_delete_denied", event_id=event["event_id"], mode="secure"), 403
 ```
 
-Kontrol, kayıt aranmadan **önce** çalışır; yetkisiz çağıran, kaydın var olup olmadığını öğrenemez (varlık sızıntısı yok). Var olmayan `log_id` de 403 + ret kaydı alır, 404 almaz. `AUTH_CHECK → DENY → LOG` sırası korunur. CSRF ve oturum kontrolleri önkoşul olarak kalır; deneydeki fark yalnızca işlem yetkilendirmesidir [S2–S3].
+Kontrol, kayıt aranmadan **önce** çalışır; yetkisiz çağıran, kaydın var olup olmadığını öğrenemez (varlık sızıntısı yok). Var olmayan `log_id` de 403 + ret kaydı alır, 404 almaz. SQLite aralığını aşan ID'lerde ret kaydının hedefi `audit:out-of-range` olarak yazılır (9 Aralık düzeltmesi: önceden 123+ haneli ID şemadaki 128 karakter sınırını aşıp 500 hatası veriyordu). `AUTH_CHECK → DENY → LOG` sırası korunur. CSRF ve oturum kontrolleri önkoşul olarak kalır; deneydeki fark yalnızca işlem yetkilendirmesidir [S2–S3].
 
 ## 3. Ölçülen E02: aynı istek, güvenli sürüm
 
@@ -105,4 +105,4 @@ Yeni testler [test_secure.py](../tests/test_secure.py): kullanıcı reddi + kay�
 - Collector: v1 kaynak olayını doğrula, tek yazıcıyla sırala, `seq/received_at/chain_id/key_id/prev_tag/tag` ata (ADR-003/004). Web'e zincir anahtarını verme.
 - Checkpoint servisi ve doğrulayıcı (ADR-005); E04–E09 bütünlük deneyleri.
 - OS-hesabı/konteyner ayrımını E10'un dosya-sistemi katmanının üstüne koy.
-- Entegrasyon bu çalışmayı yürütende (B): web `record_event` çıktısını collector'a kimliği doğrulanmış yerel alımla bağla.
+- Entegrasyon: web `record_event` çıktısını collector'a kimliği doğrulanmış yerel alımla bağla. (Sonradan A üstlendi; 9 Aralık'ta tamamlandı, [docs/12 bölüm 8](12-faz4-uygulama-ve-kanit.md).)

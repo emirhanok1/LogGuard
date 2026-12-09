@@ -1,9 +1,9 @@
 {
-  "experiment_set": "E03-E09",
+  "experiment_set": "E03-E09, E12",
   "collector_phase": 4,
-  "measured_at_utc": "2026-12-06T14:40:45.519892Z",
-  "source_sha256": "9ebdd54b22d30bb67110866a9f731facb82e34a32f18174fe6a4334e736bf3d5",
-  "python_version": "3.12.10",
+  "measured_at_utc": "2026-12-09T13:59:50.980282Z",
+  "source_sha256": "fd0ecd4d8a94617afa5b83cf6234366d251bba4b6cfe532b6344863bfa11a440",
+  "python_version": "3.11.9",
   "transport": "Local synthetic chains; fixed test-only key; no external target or real data",
   "results": [
     {
@@ -68,6 +68,14 @@
       "conflict_raised": true,
       "rows": 1,
       "pass": true
+    },
+    {
+      "id": "E12",
+      "action": "Checkpoint zincirle ayni yerde: son kaydi sil ve checkpoint'i geri al",
+      "expected": "Tespit edilemez (sinir gosterimi; E06 ile karsilastir)",
+      "ok": true,
+      "anomaly_classes": [],
+      "pass": true
     }
   ],
   "all_pass": true,
@@ -75,6 +83,7 @@
     "Synthetic chains and a fixed test key; not a production integrity audit.",
     "An attacker who controls both the chain store and the checkpoint can rewrite a valid chain.",
     "Anomalies name the affected record and reason; no automatic attacker verdict.",
-    "Live web -> collector intake wiring is the Phase 4 integration step (A), not shown here."
+    "E12 'pass' means the expected limit was measured: a same-place checkpoint does not protect.",
+    "Live web -> collector intake is measured separately in E11."
   ]
 }

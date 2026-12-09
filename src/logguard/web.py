@@ -12,6 +12,7 @@ from .audit import record_event
 from .db import event_rows, get_db
 
 bp = Blueprint("web", __name__)
+MAX_RECORD_ID = 9223372036854775807  # SQLite INTEGER upper bound
 
 
 def wants_json():
@@ -174,14 +175,16 @@ def delete_audit_log(log_id):
         # record lookup, so an unauthorized caller learns nothing about whether the record
         # exists. No application role may delete; the denial is recorded and the record kept.
         if not audit_deletion_authorized(g.user):
-            event = record_event("AUDIT_DELETE_DENIED", f"audit:{log_id}", "DENIED", actor_id=g.user["id"])
+            # An id beyond SQLite's range cannot exist; keep the denial within the event schema.
+            resource = f"audit:{log_id}" if log_id <= MAX_RECORD_ID else "audit:out-of-range"
+            event = record_event("AUDIT_DELETE_DENIED", resource, "DENIED", actor_id=g.user["id"])
             return jsonify(
                 error="audit_delete_denied",
                 message="Denetim kayıtları değiştirilemez; bu işlem için yetkiniz yok. Ret kaydedildi.",
                 event_id=event["event_id"], mode="secure",
             ), 403
 
-    if log_id > 9223372036854775807:
+    if log_id > MAX_RECORD_ID:
         abort(404, description="Sentetik denetim kaydı bulunamadı.")
     connection = get_db()
     record = connection.execute("SELECT event_id FROM audit_logs WHERE id=?", (log_id,)).fetchone()

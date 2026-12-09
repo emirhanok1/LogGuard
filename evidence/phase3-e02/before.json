@@ -2,24 +2,24 @@
   "records": [
     {
       "actor_id": "lab-user-01",
-      "event_id": "98c27b05-9d8c-4d1a-8baf-84afe77f0b15",
+      "event_id": "72b6c2f9-29ca-47ba-bd4d-344f76c3f3fb",
       "event_type": "ACCESS_DENIED",
       "id": 2,
-      "occurred_at": "2026-12-06T10:07:12.580Z",
+      "occurred_at": "2026-12-09T13:59:49.403Z",
       "outcome": "DENIED",
-      "request_id": "6cf15f27-9e14-401b-b6b2-cbedcdb414fa",
+      "request_id": "a5de2134-094a-4f84-a64d-a896b8677697",
       "resource": "restricted-report",
       "schema_version": 1,
       "source_id": "web-lab"
     },
     {
       "actor_id": "lab-user-01",
-      "event_id": "9dc4f74b-f046-452c-afb4-34f6ee57dedf",
+      "event_id": "96775753-f6ac-45a5-a2da-41128e9cd888",
       "event_type": "LOGIN_SUCCEEDED",
       "id": 1,
-      "occurred_at": "2026-12-06T10:07:12.575Z",
+      "occurred_at": "2026-12-09T13:59:49.380Z",
       "outcome": "SUCCESS",
-      "request_id": "3e65e778-241c-4c06-bcd1-d8da457e5c95",
+      "request_id": "b177f97b-bc19-406d-bb54-7fdcc6886884",
       "resource": "session",
       "schema_version": 1,
       "source_id": "web-lab"

@@ -59,6 +59,6 @@ flowchart TD
     G --> H[Bozulma veya eksiklik uyarısı]
 ```
 
-Şema tasarımdır; Faz 1'de bu olayların gerçekleştiği ileri sürülmez.
+Bu akış Faz 3–4'te uygulandı ve ölçüldü: ret E02, collector'a iletim ve karşılaştırma E11, zincir müdahaleleri E04–E07 ([docs/11](11-faz3-uygulama-ve-kanit.md), [docs/12](12-faz4-uygulama-ve-kanit.md)).
 
 Kaynaklar: [S1–S5](07-kaynakca.md).

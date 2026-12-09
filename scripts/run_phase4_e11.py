@@ -53,8 +53,9 @@ def stop(server, thread):
 
 
 def run_variant(mode, base):
-    store = base / f"collector-{mode}"
-    collector, collector_thread = serve(create_collector_app(store, TOKEN))
+    store = base / f"collector-{mode}"  # same layout as the CLI: checkpoint and key apart
+    checkpoint_dir, key_dir = base / f"collector-{mode}.checkpoint", base / f"collector-{mode}.key"
+    collector, collector_thread = serve(create_collector_app(store, TOKEN, checkpoint_dir=checkpoint_dir, key_dir=key_dir))
     config = {"INTAKE_URL": f"http://127.0.0.1:{collector.server_port}/ingest", "INTAKE_TOKEN": TOKEN}
     web, web_thread = serve(create_app(config, lab_mode=mode, instance_path=str(base / f"web-{mode}")))
     origin = f"http://127.0.0.1:{web.server_port}"
@@ -92,7 +93,7 @@ def run_variant(mode, base):
     app_db = base / f"web-{mode}" / f"{mode}.sqlite3"
     with closing(sqlite3.connect(app_db)) as connection:  # close it, or Windows keeps the file locked
         app_count = connection.execute("SELECT count(*) FROM audit_logs WHERE event_id=?", (target["event_id"],)).fetchone()[0]
-    result = reconcile(store, load_or_create_key(store)[0], app_db)
+    result = reconcile(store, load_or_create_key(key_dir)[0], app_db, checkpoint_dir)
     chain_types = [json.loads(line)["event"]["event_type"]
                    for line in (store / "chain.jsonl").read_text(encoding="utf-8").splitlines()]
     missing = [(m["event_id"], m["event_type"]) for m in result["missing_in_app_store"]]
@@ -110,6 +111,7 @@ def run_variant(mode, base):
         "delete_http_status": delete_status, "app_store_target_count": app_count,
         "collector_chain_event_types": chain_types,
         "chain_integrity_ok": result["integrity"]["ok"],
+        "chain_store_files": sorted(p.name for p in store.iterdir()),  # no checkpoint or key here
         "missing_in_app_store": result["missing_in_app_store"],
         "not_in_collector": result["not_in_collector"],
         "pass": passed,

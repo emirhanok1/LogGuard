@@ -1,9 +1,9 @@
 {
   "experiment_id": "E02",
-  "run_id": "16b370f3-7dce-43a2-838b-b1d7b4cdbc02",
-  "measured_at_utc": "2026-12-06T10:07:12.590519Z",
-  "source_sha256": "cd183a7dcead2d7afb6503d1132ab77207e5108298e343e482e72270d5e7d988",
-  "python_version": "3.12.10",
+  "run_id": "ea62d182-ca03-4542-938f-d9388abc1461",
+  "measured_at_utc": "2026-12-09T13:59:49.507828Z",
+  "source_sha256": "f5cefe392facf18ff213644b150a997e5578f0b91f34a1d47d34310275b5d0a8",
+  "python_version": "3.11.9",
   "transport": "Real HTTP over loopback; isolated synthetic SQLite database",
   "variant": "secure",
   "same_request_as": "E01",
@@ -11,9 +11,9 @@
     "id": "lab-user-01",
     "role": "user"
   },
-  "target_event_id": "98c27b05-9d8c-4d1a-8baf-84afe77f0b15",
+  "target_event_id": "72b6c2f9-29ca-47ba-bd4d-344f76c3f3fb",
   "target_record_id": 2,
-  "denial_event_id": "f3f8079f-1089-48c6-89dd-4cb9e2c00904",
+  "denial_event_id": "4c6364f2-662f-46b0-bfa8-e81d95eb2d26",
   "http_statuses": {
     "login": 200,
     "restricted_report": 403,

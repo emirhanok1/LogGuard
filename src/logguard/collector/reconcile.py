@@ -14,8 +14,8 @@ from .store import CHAIN_FILENAME
 from .verify import verify_chain
 
 
-def reconcile(store_dir, key, app_db_path):
-    integrity = verify_chain(store_dir, key)
+def reconcile(store_dir, key, app_db_path, checkpoint_dir=None):
+    integrity = verify_chain(store_dir, key, checkpoint_dir)
     result = {"ok": False, "integrity": integrity, "missing_in_app_store": [], "not_in_collector": []}
     if integrity["halted"]:
         return result

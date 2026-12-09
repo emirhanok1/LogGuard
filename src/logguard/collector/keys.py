@@ -20,6 +20,7 @@ def load_or_create_key(store_dir, key=None):
     if key is not None:
         key = key if isinstance(key, bytes) else key.encode("utf-8")
         return key, key_id_for(key)
+    Path(store_dir).mkdir(parents=True, exist_ok=True)
     path = Path(store_dir) / KEY_FILENAME
     try:
         with path.open("x", encoding="ascii") as handle:

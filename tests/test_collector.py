@@ -1,6 +1,7 @@
 """Phase 4 collector: HMAC chain, idempotent intake, checkpoint and verifier anomalies."""
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -94,7 +95,8 @@ def test_key_is_written_private_and_not_requested_from_the_web(tmp_path):
     collector = Collector(tmp_path)  # no explicit key -> generated inside the collector store
     key_file = tmp_path / KEY_FILENAME
     assert key_file.exists()
-    assert (key_file.stat().st_mode & 0o077) == 0  # owner-only
+    if os.name == "posix":  # Windows has no POSIX mode bits; chmod(0o600) is a no-op there
+        assert (key_file.stat().st_mode & 0o077) == 0  # owner-only
     assert len(collector.key_id) == 16
     reopened = Collector(tmp_path)  # stable across restarts
     assert reopened.key_id == collector.key_id
@@ -190,3 +192,16 @@ def test_unreferenced_tail_is_not_an_anomaly(tmp_path):
     result = verify_chain(tmp_path, KEY)
     assert result["unreferenced_tail"] is True
     assert result["ok"]  # ADR-005: a tail beyond the checkpoint is not, by itself, an attack
+
+
+def test_checkpoint_and_key_can_live_outside_the_chain_store(tmp_path):
+    chain, checkpoint, keys = tmp_path / "chain", tmp_path / "checkpoint", tmp_path / "keys"
+    collector = Collector(chain, checkpoint_dir=checkpoint, key_dir=keys)
+    for _ in range(3):
+        collector.ingest(make_event())
+    assert sorted(p.name for p in chain.iterdir()) == ["chain.jsonl"]  # no checkpoint or key here
+    assert (checkpoint / "checkpoint.json").exists() and (keys / KEY_FILENAME).exists()
+    assert verify_chain(chain, collector.key, checkpoint)["ok"]
+    write_chain(chain, [json.loads(line) for line in chain_lines(chain)][:2])  # chain-only actor
+    classes = {a["class"] for a in verify_chain(chain, collector.key, checkpoint)["anomalies"]}
+    assert "missing_checkpointed_record" in classes

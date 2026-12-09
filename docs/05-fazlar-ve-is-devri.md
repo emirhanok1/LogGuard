@@ -94,3 +94,10 @@ Commit:
 - Bilinen sınır: collector kapalıyken üretilen olay yalnızca uygulama deposunda kalır (kuyruk yok); checkpoint ve anahtar hâlâ zincirle aynı klasörde; OS-hesabı ayrımı yok.
 - Sıradaki somut iş: checkpoint/anahtarı ayrı klasöre al, küçük düzeltmeler (büyük ID 500 hatası, Windows izin testi, eski ifadeler), tarayıcı ekranlarını yeniden çek; sonra Faz 5 tablosu ve Faz 6 rapor + sunum.
 - Commit: doğrudan `main`.
+
+## Düzeltme devri (A, 9 Aralık)
+
+- Tamamlanan: checkpoint ve HMAC anahtarı zincirden ayrı klasörlerde (CLI: `<store>.checkpoint`, `<store>.key`); E12 sınır deneyi (aynı yerdeki checkpoint geri alınınca silme fark edilmez). Güvenli modda 123+ haneli ID'nin 500 hatası düzeltildi (`audit:out-of-range`). Windows'ta başarısız olan POSIX izin testi yalnızca POSIX'te çalışıyor. README, docs/02–04, docs/06, docs/11, kod yorumları ve sayfa altbilgisindeki eski "henüz yok" ifadeleri güncellendi.
+- Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 77 passed. E01, E02, E03–E09+E12 ve E11 güncel kaynakla yeniden çalıştırıldı (E10 Windows'ta anlamsız olduğu için macOS kanıtı korundu).
+- Sıradaki somut iş: tarayıcı ekranlarını yeniden çek (kullanıcı), Faz 5 karşılaştırma tablosu, Faz 6 rapor + sunum.
+- Commit: doğrudan `main`.

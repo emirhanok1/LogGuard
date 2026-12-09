@@ -29,6 +29,6 @@
     {% if g.user %}<p class="identity">{{ g.user.username }} · {{ g.user.role }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer>Yalnızca yerel eğitim ortamı · Collector ve bütünlük doğrulayıcı henüz uygulanmadı.</footer>
+  <footer>Yalnızca yerel eğitim ortamı · Bütünlük doğrulaması ayrı collector sürecinde çalışır (python -m logguard.collector).</footer>
 </body>
 </html>

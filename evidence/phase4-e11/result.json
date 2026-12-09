@@ -1,14 +1,14 @@
 {
   "experiment_id": "E11",
-  "measured_at_utc": "2026-12-09T13:05:34.516150Z",
-  "source_sha256": "d14bac092500f0bddfbd95df3688386c7bb49f87c2385de559cc4cadf0b12e1d",
+  "measured_at_utc": "2026-12-09T13:59:54.057276Z",
+  "source_sha256": "416a077ac3640f6b54ea1250b2c85c35d85d8626bf4a53f5d00fca0e39ba657b",
   "python_version": "3.11.9",
   "transport": "Real loopback HTTP: web app and separate collector service; synthetic data; fixed test-only intake token",
   "results": [
     {
       "variant": "vulnerable",
       "expected": "Hedef uygulama deposunda yok; collector karsilastirmasi missing_in_app_store ile gosterir",
-      "target_event_id": "3c1ca45a-9573-4f10-9dca-90d2305b8d7e",
+      "target_event_id": "1ef2a01e-1bdc-42ed-bc31-a832cc1962f4",
       "delete_http_status": 200,
       "app_store_target_count": 0,
       "collector_chain_event_types": [
@@ -17,16 +17,19 @@
         "LOGOUT"
       ],
       "chain_integrity_ok": true,
+      "chain_store_files": [
+        "chain.jsonl"
+      ],
       "missing_in_app_store": [
         {
           "class": "missing_in_app_store",
           "reason": "Collector'ın kabul ettiği olay uygulama audit deposunda yok (olası silme).",
           "seq": 2,
-          "event_id": "3c1ca45a-9573-4f10-9dca-90d2305b8d7e",
+          "event_id": "1ef2a01e-1bdc-42ed-bc31-a832cc1962f4",
           "event_type": "ACCESS_DENIED",
           "actor_id": "lab-user-01",
           "resource": "restricted-report",
-          "occurred_at": "2026-12-09T13:05:33.299Z"
+          "occurred_at": "2026-12-09T13:59:52.344Z"
         }
       ],
       "not_in_collector": [],
@@ -35,7 +38,7 @@
     {
       "variant": "secure",
       "expected": "403; hedef korunur; AUDIT_DELETE_DENIED collector'da; karsilastirma temiz",
-      "target_event_id": "930cb9bb-553d-4926-92a4-036f22da253b",
+      "target_event_id": "2086b539-c756-453f-8c6c-6c63ad84adae",
       "delete_http_status": 403,
       "app_store_target_count": 1,
       "collector_chain_event_types": [
@@ -45,6 +48,9 @@
         "LOGOUT"
       ],
       "chain_integrity_ok": true,
+      "chain_store_files": [
+        "chain.jsonl"
+      ],
       "missing_in_app_store": [],
       "not_in_collector": [],
       "pass": true

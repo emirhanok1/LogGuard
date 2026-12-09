@@ -16,10 +16,10 @@ INTAKE_PORT = 5001
 INTAKE_TOKEN_PATH = Path("runtime") / "intake.token"  # relative to the repository root
 
 
-def create_collector_app(store_dir, intake_token):
+def create_collector_app(store_dir, intake_token, *, checkpoint_dir=None, key_dir=None):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 16384
-    collector = Collector(store_dir)
+    collector = Collector(store_dir, checkpoint_dir=checkpoint_dir, key_dir=key_dir)
 
     @app.post("/ingest")
     def ingest():

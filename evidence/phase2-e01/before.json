@@ -2,24 +2,24 @@
   "records": [
     {
       "actor_id": "lab-user-01",
-      "event_id": "be19d150-2013-4ec7-8874-008df67a54e6",
+      "event_id": "c63817b1-134b-42ef-9f3f-da398de44738",
       "event_type": "ACCESS_DENIED",
       "id": 2,
-      "occurred_at": "2026-12-09T12:37:48.262Z",
+      "occurred_at": "2026-12-09T13:59:47.489Z",
       "outcome": "DENIED",
-      "request_id": "dacbc7e9-808a-4ac7-b688-c6368902a4f4",
+      "request_id": "4db15ed8-eed3-47a0-85f0-2961d644f276",
       "resource": "restricted-report",
       "schema_version": 1,
       "source_id": "web-lab"
     },
     {
       "actor_id": "lab-user-01",
-      "event_id": "01fb6898-fd44-4d94-97dd-3ee51757ec5a",
+      "event_id": "08d008ec-bb70-4a1a-8993-9d13de43f717",
       "event_type": "LOGIN_SUCCEEDED",
       "id": 1,
-      "occurred_at": "2026-12-09T12:37:48.247Z",
+      "occurred_at": "2026-12-09T13:59:47.479Z",
       "outcome": "SUCCESS",
-      "request_id": "5a6831ed-bd46-4eac-bfb6-e22d51a97cf0",
+      "request_id": "1c031815-3ca4-44de-b5c2-bf3291891975",
       "resource": "session",
       "schema_version": 1,
       "source_id": "web-lab"

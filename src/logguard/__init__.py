@@ -1,4 +1,4 @@
-"""Local-only educational audit lab. Phase 3/4 protections are not implemented."""
+"""Local-only educational audit lab: baseline, vulnerable and secure variants of one web app."""
 
 from datetime import timedelta
 from ipaddress import ip_address
@@ -71,7 +71,7 @@ def create_app(test_config=None, *, lab_mode="baseline", instance_path=None):
     @app.get("/health")
     def health():
         # The secure variant is the Phase 3 deliverable; baseline and vulnerable stay Phase 2.
-        # integrity_verifier is False in every mode: the collector/HMAC chain is Phase 4.
+        # integrity_verifier is False in every mode: verification runs in the separate collector process.
         return {"status": "ok", "phase": 3 if lab_mode == "secure" else 2, "mode": lab_mode,
                 "implementation": "local-audit-lab", "integrity_verifier": False}
 

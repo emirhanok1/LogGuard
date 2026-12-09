@@ -1,4 +1,4 @@
-# Mimari kararlar (tasarım; Faz 3–4'te uygulanacak)
+# Mimari kararlar (Faz 3–4'te uygulandı; ölçümler docs/11 ve docs/12'de)
 
 ## ADR-001: Küçük yerel laboratuvar
 
@@ -32,7 +32,7 @@ Web yalnızca v1 kaynak olayını gönderir. Collector doğrular, tek yazıcıyl
 
 Tasarlanan zarf: `{chain_id, key_id, seq, received_at, event, prev_tag, tag}`. Zincir başlangıcında `seq=1`, `prev_tag` 64 adet sıfırdır; zincir kimliği her yeni zincirde farklıdır. HMAC-SHA256, `tag` hariç tüm zarfın kararlı JSON baytları üzerinde hesaplanır. `prev_tag` önceki kaydın HMAC etiketidir; belirsiz `prev_hash` veya gereksiz `payload_hash` alanı kullanılmaz. Doğrulama sabit süreli karşılaştırma kullanır [S8].
 
-Kodlama: UTF-8; sıralı anahtarlar; boşluksuz ayırıcılar; NaN yok; yalnızca şemada tanımlı türler; serbest kayan noktalı metadata yok. Kaynak olay kodlayıcısı Faz 1'de var; zarf şeması ve imzalayıcı Faz 4'te eklenecek. Bu yöntem genel RFC 8785 uyumluluğu iddia etmez. Dosya satırı sonunda tek `LF` kayıt ayırıcısıdır; HMAC'in parçası değildir.
+Kodlama: UTF-8; sıralı anahtarlar; boşluksuz ayırıcılar; NaN yok; yalnızca şemada tanımlı türler; serbest kayan noktalı metadata yok. Kaynak olay kodlayıcısı Faz 1'de, zarf şeması ve imzalayıcı Faz 4'te eklendi. Bu yöntem genel RFC 8785 uyumluluğu iddia etmez. Dosya satırı sonunda tek `LF` kayıt ayırıcısıdır; HMAC'in parçası değildir.
 
 Anahtar collector güven alanındadır. Bir sır dosyası veya ortam değişkeni collector ele geçirilmesine karşı koruma sağlamaz. HMAC'i hesaplayan süreç anahtarı kullanabilir; harici imzalama/HSM bu projenin çekirdeğinde yok. Anahtar ve checkpoint sahibi ele geçirilirse yeniden yazılmış geçerli zincir ihtimali açıkça raporlanır.
 
@@ -43,6 +43,8 @@ Checkpoint `{chain_id, seq, tag}` içerir; log deposundan ayrı korunan, en son 
 Çekirdek deneyde her kabul edilen kayıt için: log dayanıklı yazılır, checkpoint güncellenir, sonra alındı cevabı verilir. Dosyalar arası atomiklik varsayılmaz. Yeniden başlatmada uyuşmazlık ve yarım JSON satırı sessizce düzeltilmez; inceleme gerektiren durum olarak durdurulur. İdempotent yeniden deneme için geri kazanım senaryosu Faz 4'te tanımlanır. Periyodik checkpoint'e geçilirse son checkpoint sonrası kör aralık mutlaka açıklanır.
 
 Eski log ve eski checkpoint birlikte geri alınabiliyorsa rollback tespiti garanti edilemez. Kontrol noktasının ayrı klasörde olması tek başına yeterli erişim ayrımı değildir.
+
+Uygulama (9 Aralık): collector CLI zinciri `--store`, checkpoint'i `<store>.checkpoint`, anahtarı `<store>.key` klasörüne yazar. Bu laboratuvarda üçü aynı OS hesabındadır; dağıtımda checkpoint ayrı hesap/disk veya salt-ekleme ortamında, anahtar yalnızca collector hesabında tutulmalıdır. E12 bu ayrımın neden gerektiğini ölçer: checkpoint zincirle aynı yerde ve yazılabilirse son kaydın silinmesi fark edilmez.
 
 ## ADR-006: Engelleme, tespit ve saklama
 

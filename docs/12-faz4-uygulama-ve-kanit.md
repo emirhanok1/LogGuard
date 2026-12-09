@@ -109,3 +109,18 @@ Böylece aynı saldırı için iki savunma katmanı ayrı ayrı gösterilir: gü
 Testler: [tests/test_integration.py](../tests/test_integration.py) (4 test: zafiyetli silmenin tespiti, güvenli modda temiz karşılaştırma, yanlış token reddi, collector kapalıyken web'in çalışması). Windows'ta `python -m pytest` → 74 passed, 1 failed (bilinen POSIX dosya izni testi).
 
 Sınırlar: tespit, olayın silinmeden önce collector'a ulaşmasına bağlıdır. Tek iş parçacıklı yerel collector, yanıtı kapatmayan bir istemci yüzünden bekleyebilir (laboratuvar sınırı). Web ve collector aynı OS hesabında çalışır.
+
+## 9. Checkpoint ve anahtar ayrımı, E12 (A, 9 Aralık)
+
+İlk uygulamada zincir (`chain.jsonl`), checkpoint ve HMAC anahtarı aynı klasördeydi. Zinciri değiştirebilen biri checkpoint'i de geri alabilir ve anahtarı okuyabilirse ADR-005'in koruması boşa düşer. `Collector`, `verify_chain` ve `reconcile` artık ayrı `checkpoint_dir` ve `key_dir` kabul eder; varsayılan eski davranıştır. Collector CLI ve E11 üçünü ayrı klasöre yazar: `<store>`, `<store>.checkpoint`, `<store>.key`.
+
+E12 bu ayrımın gerekçesini ölçer ([result.json](../evidence/phase4-integrity/result.json)):
+
+| ID | Aktörün yetkisi | İşlem | Ölçülen | Anlamı |
+| --- | --- | --- | --- | --- |
+| E06 | Yalnızca zincir | Checkpoint'li son kaydı sil | `missing_checkpointed_record` | Tespit edildi |
+| E12 | Zincir + aynı yerdeki checkpoint | Son kaydı sil, checkpoint'i yeni son kayda geri al | Anomali yok (`ok: true`) | Tespit edilemez |
+
+E12'de "PASS", beklenen sınırın ölçüldüğü anlamına gelir. Laboratuvarda üç klasör aynı OS hesabındadır; gerçek ayrım için checkpoint ayrı hesap/disk veya salt-ekleme ortamında, anahtar yalnızca collector hesabında tutulmalıdır. Bu bir sistem seviyesi öneridir, bu projede uygulanmış değildir.
+
+Test: `test_checkpoint_and_key_can_live_outside_the_chain_store`. Windows'ta `python -m pytest` → 77 passed (POSIX dosya izni kontrolü artık yalnızca POSIX'te çalışır).

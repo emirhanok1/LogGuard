@@ -1,7 +1,8 @@
 """Phase 4 collector trust zone: HMAC chain, checkpoint and verifier.
 
 This package holds the chain key and store and must stay separate from the web application
-(ADR-002). The live web -> collector intake wiring is the Phase 4 integration step (A)."""
+(ADR-002). Live intake runs as a separate process (server.py, __main__.py); reconcile.py compares
+the chain with the application's own audit store."""
 
 from .envelope import ZERO_TAG, compute_tag, event_content_hash, validate_envelope
 from .keys import key_id_for, load_or_create_key

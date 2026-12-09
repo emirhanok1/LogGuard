@@ -17,10 +17,10 @@ def _anomaly(klass, reason, **fields):
     return {"class": klass, "reason": reason, **fields}
 
 
-def verify_chain(store_dir, key):
+def verify_chain(store_dir, key, checkpoint_dir=None):
     store_dir = Path(store_dir)
     chain_path = store_dir / CHAIN_FILENAME
-    checkpoint_path = store_dir / CHECKPOINT_FILENAME
+    checkpoint_path = Path(checkpoint_dir or store_dir) / CHECKPOINT_FILENAME
     anomalies = []
 
     raw_lines = chain_path.read_text(encoding="utf-8").splitlines() if chain_path.exists() else []

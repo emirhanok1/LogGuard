@@ -1,6 +1,6 @@
 # Ortak olay sözleşmesi v1
 
-Durum: Faz 1'de şema, doğrulama ve kararlı kodlama uygulanmıştır. Olay üreten login/silme uç noktaları henüz yoktur.
+Durum: Faz 1'de şema, doğrulama ve kararlı kodlama uygulandı. Olay üreten giriş/erişim/silme uç noktaları Faz 2–3'te eklendi; `--collector` ile her olay collector'a da iletilir (Faz 4).
 
 Kaynak şema: `contracts/event-v1.schema.json`. Kurulan pakette aynı içeriğin `src/logguard/event-v1.schema.json` kopyası bulunur; test bu iki dosyanın eşitliğini kontrol eder. Değişiklikte ikisi de güncellenir.
 

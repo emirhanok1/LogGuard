@@ -35,12 +35,16 @@ def _now_z():
 
 
 class Collector:
-    def __init__(self, store_dir, *, key=None, chain_id=None):
+    def __init__(self, store_dir, *, key=None, chain_id=None, checkpoint_dir=None, key_dir=None):
         self.store_dir = Path(store_dir)
         self.store_dir.mkdir(parents=True, exist_ok=True)
         self.chain_path = self.store_dir / CHAIN_FILENAME
-        self.checkpoint_path = self.store_dir / CHECKPOINT_FILENAME
-        self.key, self.key_id = load_or_create_key(self.store_dir, key)
+        # ADR-005: whoever can write the chain must not also rewrite the checkpoint or read the
+        # key, so both may live outside the chain store (E12 shows the same-place case).
+        checkpoint_dir = Path(checkpoint_dir or self.store_dir)
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        self.checkpoint_path = checkpoint_dir / CHECKPOINT_FILENAME
+        self.key, self.key_id = load_or_create_key(key_dir or self.store_dir, key)
         self._index = {}
         self._last_seq = 0
         self._last_tag = ZERO_TAG

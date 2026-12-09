@@ -13,8 +13,9 @@
 | E07 | Aynı kopya / operatör | Eski geçerli zinciri yükle, güncel checkpoint'i koru | Checkpoint uyuşmazlığı | Sonradan tespit — ölçüldü, PASS |
 | E08 | Alım / aynı kaynak | Aynı event_id ve içerikle yeniden gönder | Yeni satır yok, aynı alındı cevabı | İdempotent alım — ölçüldü, PASS |
 | E09 | Alım / aynı kaynak | Aynı event_id, farklı içerik | Çatışma reddi/uyarısı | Önleme / alım uyarısı — ölçüldü, PASS |
-| E10 | Web süreci kimliği | Collector dosyasına doğrudan yazmayı dene | İşletim sistemi erişim reddi | Sistem koruması — **dosya-sistemi katmanı ölçüldü (EACCES); OS-hesabı ayrımı Faz 4** |
+| E10 | Web süreci kimliği | Collector dosyasına doğrudan yazmayı dene | İşletim sistemi erişim reddi | Sistem koruması — **dosya-sistemi katmanı ölçüldü (EACCES, macOS); Windows'ta INCONCLUSIVE; OS-hesabı ayrımı yapılmadı** |
 | E11 | Güvensiz ve güvenli / user, collector açık | E01/E02 isteği; ardından `--reconcile` | Güvensizde silinen ACCESS_DENIED `missing_in_app_store` olarak bulunur; güvenlide ret collector'da, karşılaştırma temiz | Sonradan tespit (bağımsız kayıt) — ölçüldü, PASS |
+| E12 | Deney kopyası / zincir ve checkpoint'e yazabilen operatör | Son kaydı sil, checkpoint'i yeni son kayda geri al | Tespit edilemez (sınır gösterimi; E06 ile karşılaştır) | Checkpoint ayrımının gerekçesi — ölçüldü, beklendiği gibi |
 
 Zaman kalırsa: akış kesintisi (heartbeat tanımlanırsa), eşzamanlı alım, süreç çökmesi, meşru zincir geçişi ve rotasyon. Rotasyon uygulanırsa normal rotasyon testi zorunlu hale gelir. Checkpoint sonrası onaylanmamış kuyruk, bozulma ile aynı şey değildir.
 

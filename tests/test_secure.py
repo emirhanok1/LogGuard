@@ -79,7 +79,7 @@ def test_secure_auditor_is_also_denied_deletion(app, client):
     assert target["event_id"] in {row["event_id"] for row in records(client)}
 
 
-@pytest.mark.parametrize("log_id", [987654, 10 ** 30])
+@pytest.mark.parametrize("log_id", [987654, 10 ** 30, 10 ** 130])
 def test_secure_denial_does_not_leak_record_existence(client, log_id):
     # Authorization is checked before any lookup, so a missing id is denied (403), not 404.
     token = sign_in(client).json["csrf_token"]

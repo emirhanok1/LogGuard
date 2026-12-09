@@ -137,6 +137,20 @@ def experiments(base):
                 "expected": "Catisma reddi/uyarisi", "conflict_raised": conflict,
                 "rows": len(lines(store)), "pass": conflict and len(lines(store)) == 1})
 
+    # E12: limit demonstration. If the actor who can write the chain can also write the checkpoint
+    # (same place), dropping the last record and rolling the checkpoint back is NOT detected.
+    # Compare with E06, where the checkpoint is out of reach. Reason for ADR-005 separation.
+    store = base / "e12"
+    seeded_chain(store)
+    records = [json.loads(line) for line in lines(store)]
+    write_lines(store, records[:2])
+    (store / "checkpoint.json").write_text(json.dumps(
+        {"chain_id": records[1]["chain_id"], "seq": 2, "tag": records[1]["tag"]}), encoding="utf-8")
+    result = verify_chain(store, KEY)
+    out.append({"id": "E12", "action": "Checkpoint zincirle ayni yerde: son kaydi sil ve checkpoint'i geri al",
+                "expected": "Tespit edilemez (sinir gosterimi; E06 ile karsilastir)", "ok": result["ok"],
+                "anomaly_classes": anomaly_classes(result), "pass": result["ok"] and not result["anomalies"]})
+
     return out
 
 
@@ -153,7 +167,7 @@ def run_experiment():
         shutil.rmtree(ROOT / "runtime" / "phase4", ignore_errors=True)
 
     summary = {
-        "experiment_set": "E03-E09", "collector_phase": 4,
+        "experiment_set": "E03-E09, E12", "collector_phase": 4,
         "measured_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "source_sha256": source_fingerprint(), "python_version": sys.version.split()[0],
         "transport": "Local synthetic chains; fixed test-only key; no external target or real data",
@@ -163,7 +177,8 @@ def run_experiment():
             "Synthetic chains and a fixed test key; not a production integrity audit.",
             "An attacker who controls both the chain store and the checkpoint can rewrite a valid chain.",
             "Anomalies name the affected record and reason; no automatic attacker verdict.",
-            "Live web -> collector intake wiring is the Phase 4 integration step (A), not shown here.",
+            "E12 'pass' means the expected limit was measured: a same-place checkpoint does not protect.",
+            "Live web -> collector intake is measured separately in E11.",
         ],
     }
     (output / "result.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
