@@ -16,6 +16,7 @@
 | E10 | Web süreci kimliği | Collector dosyasına doğrudan yazmayı dene | İşletim sistemi erişim reddi | Sistem koruması — **dosya-sistemi katmanı ölçüldü (EACCES, macOS); Windows'ta INCONCLUSIVE; OS-hesabı ayrımı yapılmadı** |
 | E11 | Güvensiz ve güvenli / user, collector açık | E01/E02 isteği; ardından `--reconcile` | Güvensizde silinen ACCESS_DENIED `missing_in_app_store` olarak bulunur; güvenlide ret collector'da, karşılaştırma temiz | Sonradan tespit (bağımsız kayıt) — ölçüldü, PASS |
 | E12 | Deney kopyası / zincir ve checkpoint'e yazabilen operatör | Son kaydı sil, checkpoint'i yeni son kayda geri al | Tespit edilemez (sınır gösterimi; E06 ile karşılaştır) | Checkpoint ayrımının gerekçesi — ölçüldü, beklendiği gibi |
+| E13 | Normal kullanım / user + auditor, collector açık | 20 oturum, 1 collector yeniden başlatması, iki modda | Uyarı yok (yanlış alarm ölçümü) | Normal kontrol — ölçüldü, 2 × 104 olay, 0 FP |
 
 Zaman kalırsa: akış kesintisi (heartbeat tanımlanırsa), eşzamanlı alım, süreç çökmesi, meşru zincir geçişi ve rotasyon. Rotasyon uygulanırsa normal rotasyon testi zorunlu hale gelir. Checkpoint sonrası onaylanmamış kuyruk, bozulma ile aynı şey değildir.
 

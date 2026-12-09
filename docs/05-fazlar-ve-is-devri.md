@@ -8,7 +8,7 @@
 | 2. Güvensiz uygulama ve PoC | A | Sentetik olay üretimi ve yetkisiz silme kanıtı | Tamamlandı; sonuçlar docs/10'da |
 | 3. Güvenli işlev ve sistem koruması | B | Aynı isteğe ret, kod diff'i, erişim ayrımı kanıtı | Tamamlandı; sonuçlar docs/11'de |
 | 4. Bütünlük ve temel anomali | B → A | Zincir/checkpoint doğrulama, entegrasyon | Tamamlandı: B payı 6 Aralık, A entegrasyonu 9 Aralık (docs/12, E11) |
-| 5. Karşılaştırmalı deney | A + B | Gerçek sonuçlar ve tekrar kurulabilir kanıtlar | Başlamadı |
+| 5. Karşılaştırmalı deney | A + B | Gerçek sonuçlar ve tekrar kurulabilir kanıtlar | Tamamlandı 9 Aralık (docs/13, E13 eklendi) |
 | 6. Rapor ve sunum | A + B | İster matrisi kapanmış teslim paketi | Başlamadı |
 
 Her fazda rapor notu ve kaynakça güncellenir. Ekran görüntüsü kod çalıştırılırken alınır; sonradan sonuç uydurulmaz. Faz 1 şeması saldırı akış şemasıdır; faz listesi bunun yerine geçmez.
@@ -100,4 +100,11 @@ Commit:
 - Tamamlanan: checkpoint ve HMAC anahtarı zincirden ayrı klasörlerde (CLI: `<store>.checkpoint`, `<store>.key`); E12 sınır deneyi (aynı yerdeki checkpoint geri alınınca silme fark edilmez). Güvenli modda 123+ haneli ID'nin 500 hatası düzeltildi (`audit:out-of-range`). Windows'ta başarısız olan POSIX izin testi yalnızca POSIX'te çalışıyor. README, docs/02–04, docs/06, docs/11, kod yorumları ve sayfa altbilgisindeki eski "henüz yok" ifadeleri güncellendi.
 - Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 77 passed. E01, E02, E03–E09+E12 ve E11 güncel kaynakla yeniden çalıştırıldı (E10 Windows'ta anlamsız olduğu için macOS kanıtı korundu).
 - Sıradaki somut iş: tarayıcı ekranlarını yeniden çek (kullanıcı), Faz 5 karşılaştırma tablosu, Faz 6 rapor + sunum.
+- Commit: doğrudan `main`.
+
+## Faz 5 devri (A, 9 Aralık)
+
+- Tamamlanan: E13 yanlış alarm deneyi (iki modda 20 normal oturum + collector yeniden başlatması: 2 × 104 olay, 0 FP); docs/13'te E01–E13 birleşik tablosu, TP/FP/FN özeti, önleme/tespit ayrımı, kör noktalar ve tekrar üretme komutları. Güvenli modda arayüzde de aynı silme düğmesi var (sunucu reddeder).
+- Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 79 passed. `python scripts/run_phase5_e13.py` → iki varyant PASS.
+- Sıradaki somut iş: tarayıcı ve terminal ekranları (kullanıcı, docs/13 bölüm 6'daki liste), Faz 6 rapor + sunum.
 - Commit: doğrudan `main`.

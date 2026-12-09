@@ -1,0 +1,36 @@
+{
+  "experiment_id": "E13",
+  "measured_at_utc": "2026-12-09T14:07:46.775938Z",
+  "source_sha256": "c5f0620bc0b167550034cdab9ccdbd9b471ed28ac0f13ce5296c6fcbab72051c",
+  "python_version": "3.11.9",
+  "transport": "Flask test client for the web app; real loopback HTTP collector; synthetic data; fixed test-only intake token",
+  "results": [
+    {
+      "variant": "vulnerable",
+      "rounds": 20,
+      "collector_restarts": 1,
+      "events_in_chain": 104,
+      "integrity_ok": true,
+      "false_positive_alarms": 0,
+      "alarm_classes": [],
+      "not_in_collector": 0,
+      "pass": true
+    },
+    {
+      "variant": "secure",
+      "rounds": 20,
+      "collector_restarts": 1,
+      "events_in_chain": 104,
+      "integrity_ok": true,
+      "false_positive_alarms": 0,
+      "alarm_classes": [],
+      "not_in_collector": 0,
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "limits": [
+    "A small synthetic normal-use set; no general false-positive rate is claimed.",
+    "Normal use here does not include log retention or archiving, which would appear as missing_in_app_store."
+  ]
+}

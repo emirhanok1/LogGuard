@@ -8,6 +8,8 @@ GitHub: [emirhanok1/LogGuard](https://github.com/emirhanok1/LogGuard) — özel 
 
 ## Mevcut durum
 
+**Faz 5: karşılaştırmalı deney tamamlandı (9 Aralık).** E01–E13 tek tabloda: güvensiz sürümde kayıt iz bırakmadan silinir (E01), güvenli sürüm aynı isteği reddeder (E02), collector silinen kaydı yine de bulur (E11); normal kullanımda 208 olayda 0 yanlış alarm (E13). Ayrıntı: [docs/13](docs/13-faz5-karsilastirma.md). Sıradaki: Faz 6 rapor + sunum.
+
 **Faz 4: collector bütünlük zinciri ve doğrulayıcı tamamlandı (B payı).** HMAC-SHA256 zarf zinciri, tek yazıcı + sıra atama + idempotent alım, ayrı checkpoint ve açıklanabilir anomali doğrulayıcısı uygulandı; E03–E09 sentetik zincirlerle ölçüldü ve hepsi PASS (docs/12). Zincir anahtarı collector güven alanındadır, web config'de yoktur. Canlı web → collector alımı (A) 9 Aralık'ta eklendi: web olayları ayrı collector sürecine kaynak token'ıyla iletir, karşılaştırma (`--reconcile`) uygulamadan silinen kaydı collector'dan kanıtlar (E11, PASS). OS-hesabı ayrımı yapılmadı; genel tespit oranı iddiası yok.
 
 **Faz 3: güvenli sürüm ve sistem korumasının dosya-sistemi katmanı tamamlandı.** Faz 2'de normal kullanıcının seçilen sentetik audit kaydını silebildiği gerçek HTTP ve tarayıcı deneyleriyle gösterilmişti. Faz 3'te aynı işlev `secure` modda sunucu tarafı işlem yetkilendirmesiyle düzeltildi: aynı istek 403 `audit_delete_denied` alır, hedef kayıt korunur ve `AUDIT_DELETE_DENIED` olayı yazılır (E02, ölçüldü). Erişim ayrımının dosya-sistemi katmanı ölçüldü: web kimliği kilitli collector deposuna yazamaz ve web config'de collector anahtarı yoktur (E10-light). Collector, HMAC zinciri ve kriptografik doğrulayıcı Faz 4'te eklendi (yukarıda).
@@ -113,6 +115,7 @@ Collector ayrı güven alanıdır: HMAC zincir anahtarı yalnızca collector'da 
 | [Faz 2 uygulama ve kanıt](docs/10-faz2-uygulama-ve-kanit.md) | Zafiyet açıklaması, gerçek sonuçlar, ekranlar ve Faz 3 devri |
 | [Faz 3 uygulama ve kanıt](docs/11-faz3-uygulama-ve-kanit.md) | Güvenli sürüm, kod diff'i, E02/E10 ölçümleri ve Faz 4 devri |
 | [Faz 4 uygulama ve kanıt](docs/12-faz4-uygulama-ve-kanit.md) | Collector HMAC zinciri, checkpoint, doğrulayıcı, canlı entegrasyon; E03–E09, E11, E12 |
+| [Faz 5 karşılaştırma](docs/13-faz5-karsilastirma.md) | E01–E13 tek tablo, TP/FP/FN özeti, önleme/tespit, tekrar üretme komutları |
 
 ## Dizinler
 
