@@ -8,7 +8,7 @@ GitHub: [emirhanok1/LogGuard](https://github.com/emirhanok1/LogGuard) — özel 
 
 ## Mevcut durum
 
-**Faz 5: karşılaştırmalı deney tamamlandı (9 Aralık).** E01–E13 tek tabloda: güvensiz sürümde kayıt iz bırakmadan silinir (E01), güvenli sürüm aynı isteği reddeder (E02), collector silinen kaydı yine de bulur (E11); normal kullanımda 208 olayda 0 yanlış alarm (E13). Ayrıntı: [docs/13](docs/13-faz5-karsilastirma.md). Sıradaki: Faz 6 rapor + sunum.
+**Faz 5: karşılaştırmalı deney tamamlandı (9 Aralık).** E01–E13 tek tabloda: güvensiz sürümde kayıt iz bırakmadan silinir (E01), güvenli sürüm aynı isteği reddeder (E02), collector silinen kaydı yine de bulur (E11); normal kullanımda 208 olayda 0 yanlış alarm (E13). Ayrıntı: [docs/13](docs/13-faz5-karsilastirma.md). **Faz 6 (18 Aralık):** rapor (`teslim/LogGuard_Rapor.docx` ve `.pdf`) ve sunum (`teslim/LogGuard_Sunum.pptx`, konuşma notları slayt notlarında) hazır.
 
 **Faz 4: collector bütünlük zinciri ve doğrulayıcı tamamlandı (B payı).** HMAC-SHA256 zarf zinciri, tek yazıcı + sıra atama + idempotent alım, ayrı checkpoint ve açıklanabilir anomali doğrulayıcısı uygulandı; E03–E09 sentetik zincirlerle ölçüldü ve hepsi PASS (docs/12). Zincir anahtarı collector güven alanındadır, web config'de yoktur. Canlı web → collector alımı (A) 9 Aralık'ta eklendi: web olayları ayrı collector sürecine kaynak token'ıyla iletir, karşılaştırma (`--reconcile`) uygulamadan silinen kaydı collector'dan kanıtlar (E11, PASS). OS-hesabı ayrımı yapılmadı; genel tespit oranı iddiası yok.
 

@@ -9,7 +9,7 @@
 | 3. Güvenli işlev ve sistem koruması | B | Aynı isteğe ret, kod diff'i, erişim ayrımı kanıtı | Tamamlandı; sonuçlar docs/11'de |
 | 4. Bütünlük ve temel anomali | B → A | Zincir/checkpoint doğrulama, entegrasyon | Tamamlandı: B payı 6 Aralık, A entegrasyonu 9 Aralık (docs/12, E11) |
 | 5. Karşılaştırmalı deney | A + B | Gerçek sonuçlar ve tekrar kurulabilir kanıtlar | Tamamlandı 9 Aralık (docs/13, E13 eklendi) |
-| 6. Rapor ve sunum | A + B | İster matrisi kapanmış teslim paketi | Başlamadı |
+| 6. Rapor ve sunum | A + B | İster matrisi kapanmış teslim paketi | Hazır (18 Aralık): `teslim/` |
 
 Her fazda rapor notu ve kaynakça güncellenir. Ekran görüntüsü kod çalıştırılırken alınır; sonradan sonuç uydurulmaz. Faz 1 şeması saldırı akış şemasıdır; faz listesi bunun yerine geçmez.
 
@@ -114,4 +114,10 @@ Commit:
 - Tamamlanan: `evidence/phase6-screens/` içinde 11 ekran + ham çıktılar (iki modda gerçek CLI, Playwright ile headless Chrome). Üst bilgideki eski "Faz 2" etiketi kaldırıldı; güvenli modda rozet "Güvenli sürüm".
 - Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 79 passed.
 - Sıradaki somut iş: Faz 6 rapor + sunum ("Olay nasıl yönetilmeli?" bölümü, vaka kaynakları).
+- Commit: doğrudan `main`.
+
+## Faz 6 devri (A, 18 Aralık)
+
+- Tamamlanan: `teslim/LogGuard_Rapor.docx` + `.pdf` (16 sayfa, 10 şekil, 7 tablo, 15 kaynak; "Olay nasıl yönetilmeli?" bölümü, Ivanti Cutting Edge vakası ve CVE-2023-46805 / CVE-2024-21887 NVD'den doğrulandı) ve `teslim/LogGuard_Sunum.pptx` (18 slayt, konuşma metni slayt notlarında, yaklaşık 9–10 dakika).
+- Kalan: B'nin rapor ve sunumu okuması; kapakta B'nin öğrenci numarası; sunumda kimin hangi slaytı anlatacağı.
 - Commit: doğrudan `main`.
