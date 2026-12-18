@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "integrity": {
+    "ok": true,
+    "halted": false,
+    "chain_id": "aac60572-ae2a-4479-add5-9d6012d76240",
+    "log_last_seq": 5,
+    "checkpoint": {
+      "chain_id": "aac60572-ae2a-4479-add5-9d6012d76240",
+      "seq": 5,
+      "tag": "c0535a9eba87973e1b21b96a095b85a25e38a83b6bc933e8497f6b37f5046c93"
+    },
+    "unreferenced_tail": false,
+    "anomalies": []
+  },
+  "missing_in_app_store": [],
+  "not_in_collector": []
+}

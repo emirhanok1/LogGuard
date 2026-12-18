@@ -76,4 +76,4 @@ Betikler yalnızca kendi başlattıkları loopback servislerini ve `runtime/` ya
 
 - **R06** (güvensiz → güvenli, aynı işlem): bölüm 1 ile kapandı.
 - **R09** (terminoloji ve yönetim analizi): TP/FP/FN, önleme/tespit ayrımı ve kör noktalar ölçümle verildi. Olay müdahalesi ("nasıl yönetilmeli") Faz 6 raporunda yazılacak.
-- **R07** (ekranlar): tarayıcı ekranları güncel sürümle yeniden çekilecek (güvensiz silme, denetçi görünümü, güvenli modda ret). Terminal çıktıları için `--reconcile` ekranı da alınacak.
+- **R07** (ekranlar): güncel tarayıcı ve terminal ekranları `evidence/phase6-screens/` içinde (18 Aralık; güvensiz silme, denetçi görünümü, güvenli modda ret, iki modda `--reconcile`).

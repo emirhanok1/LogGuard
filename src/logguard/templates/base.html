@@ -23,8 +23,8 @@
   </header>
   <main>
     <div class="context">
-      <span>Faz 2 · Sentetik denetim kayıtları</span>
-      <span class="badge {{ 'warning' if config.LAB_MODE == 'vulnerable' else '' }}">{{ 'Güvensiz laboratuvar' if config.LAB_MODE == 'vulnerable' else 'Silme deneyi kapalı' }}</span>
+      <span>Sentetik denetim kayıtları</span>
+      <span class="badge {{ 'warning' if config.LAB_MODE == 'vulnerable' else '' }}">{{ 'Güvensiz laboratuvar' if config.LAB_MODE == 'vulnerable' else 'Güvenli sürüm' if config.LAB_MODE == 'secure' else 'Silme deneyi kapalı' }}</span>
     </div>
     {% if g.user %}<p class="identity">{{ g.user.username }} · {{ g.user.role }}</p>{% endif %}
     {% block content %}{% endblock %}

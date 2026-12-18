@@ -20,7 +20,7 @@ Kaynak isterler kullanıcının sağladığı ders PDF'sinin 4, 6 ve 7. sayfalar
 | R04 | Düzeltilmiş kod | Aynı uç noktada sunucu yetkilendirmesi | 3 | Kod diff'i, ret cevabı, ret kaydı | Faz 3'te uygulandı; E02 geçti (docs/11) |
 | R05 | Sistem seviyesinde önlem | Ayrı collector, depo izinleri, checkpoint | 3–4 | İzin deneyi + mimari sınırlar | Dosya-sistemi izin katmanı (E10-light) ve collector HMAC zinciri/checkpoint/doğrulayıcı (E03–E09, docs/12) ve canlı web → collector alımı + karşılaştırma (E11, 9 Aralık) uygulandı; OS-hesabı ayrımı yapılmadı |
 | R06 | Güvensiz → saldırı → güvenli | Demo ve raporun ana sırası | 2–6 | Aynı işlemle karşılaştırma | Kapandı: E01 → E02 → E11 ana tablosu (docs/13 bölüm 1) |
-| R07 | Akış şeması ve ekran/kod | docs/02 şemaları + deney görselleri | 1–6 | Mermaid veya eşdeğeri ve gerçek görseller | Mermaid şemaları (docs/02, docs/12) ve kod var; tarayıcı ekranları güncel sürümle yeniden çekilecek |
+| R07 | Akış şeması ve ekran/kod | docs/02 şemaları + deney görselleri | 1–6 | Mermaid veya eşdeğeri ve gerçek görseller | Mermaid şemaları (docs/02, docs/12) ve kod var; güncel tarayıcı ve terminal ekranları `evidence/phase6-screens/` (18 Aralık) |
 | R08 | Akademik kaynakça | docs/07, kaynaklara yakın atıf | Tüm fazlar | Birincil bağlantılar ve tutarlı biçim | Başlangıç kaynakçası var |
 | R09 | Doğru terminoloji ve yönetim analizi | Önleme/tespit ayrımı, olay müdahalesi | 5–6 | Sonuç ve sınırlılıklar | TP/FP/FN, önleme/tespit ve kör noktalar ölçüldü (docs/13); olay müdahalesi Faz 6 |
 | R10 | Rapor + sunum | docs/08 üzerinden hazırlanacak | 6 | Nihai iki teslim | Henüz yok |

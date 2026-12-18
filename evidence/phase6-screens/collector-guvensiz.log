@@ -1,0 +1,10 @@
+LogGuard collector: http://127.0.0.1:5001/ingest; zincir: C:\Users\Monster\Desktop\Dersler Projeler VS\LogGuard\runtime\collector-vulnerable; checkpoint: runtime/collector-vulnerable.checkpoint; anahtar: runtime/collector-vulnerable.key; tek yazıcı.
+ * Serving Flask app 'logguard.collector.server'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [18/Dec/2026 12:22:17] "POST /ingest HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 12:22:18] "POST /ingest HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 12:22:20] "POST /ingest HTTP/1.1" 200 -
+127.0.0.1 - - [18/Dec/2026 12:22:21] "POST /ingest HTTP/1.1" 200 -

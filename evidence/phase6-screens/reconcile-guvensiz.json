@@ -1,0 +1,29 @@
+{
+  "ok": false,
+  "integrity": {
+    "ok": true,
+    "halted": false,
+    "chain_id": "efc3b650-d86a-495d-95c3-1c4275b68a2c",
+    "log_last_seq": 4,
+    "checkpoint": {
+      "chain_id": "efc3b650-d86a-495d-95c3-1c4275b68a2c",
+      "seq": 4,
+      "tag": "bf406b3a464d2f63ed6139f4e0f7021244271d197f1f1a8c8ca100adb681d143"
+    },
+    "unreferenced_tail": false,
+    "anomalies": []
+  },
+  "missing_in_app_store": [
+    {
+      "class": "missing_in_app_store",
+      "reason": "Collector'ın kabul ettiği olay uygulama audit deposunda yok (olası silme).",
+      "seq": 2,
+      "event_id": "28deb259-7c1a-49c9-b894-27b94cad61bc",
+      "event_type": "ACCESS_DENIED",
+      "actor_id": "lab-user-01",
+      "resource": "restricted-report",
+      "occurred_at": "2026-12-18T09:22:18.532Z"
+    }
+  ],
+  "not_in_collector": []
+}

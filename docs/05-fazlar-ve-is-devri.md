@@ -108,3 +108,10 @@ Commit:
 - Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 79 passed. `python scripts/run_phase5_e13.py` → iki varyant PASS.
 - Sıradaki somut iş: tarayıcı ve terminal ekranları (kullanıcı, docs/13 bölüm 6'daki liste), Faz 6 rapor + sunum.
 - Commit: doğrudan `main`.
+
+## Ekran devri (A, 18 Aralık)
+
+- Tamamlanan: `evidence/phase6-screens/` içinde 11 ekran + ham çıktılar (iki modda gerçek CLI, Playwright ile headless Chrome). Üst bilgideki eski "Faz 2" etiketi kaldırıldı; güvenli modda rozet "Güvenli sürüm".
+- Test komutu ve gerçek sonucu: `python -m pytest` → Windows'ta 79 passed.
+- Sıradaki somut iş: Faz 6 rapor + sunum ("Olay nasıl yönetilmeli?" bölümü, vaka kaynakları).
+- Commit: doğrudan `main`.
