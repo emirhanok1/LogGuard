@@ -2,12 +2,12 @@
   "records": [
     {
       "actor_id": "lab-user-01",
-      "event_id": "08d008ec-bb70-4a1a-8993-9d13de43f717",
+      "event_id": "0f2dfe58-4c3a-4b22-a7f7-abdf8765d4a1",
       "event_type": "LOGIN_SUCCEEDED",
       "id": 1,
-      "occurred_at": "2026-12-09T13:59:47.479Z",
+      "occurred_at": "2026-12-20T20:07:53.130Z",
       "outcome": "SUCCESS",
-      "request_id": "1c031815-3ca4-44de-b5c2-bf3291891975",
+      "request_id": "cec0e01d-3a8d-460f-bf32-a8f74c0fdcd7",
       "resource": "session",
       "schema_version": 1,
       "source_id": "web-lab"

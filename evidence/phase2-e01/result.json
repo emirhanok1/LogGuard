@@ -1,15 +1,15 @@
 {
   "experiment_id": "E01",
-  "run_id": "cf0e2b26-09d6-4c72-bd8b-80ae465d91a9",
-  "measured_at_utc": "2026-12-09T13:59:47.721691Z",
-  "source_sha256": "826eaca991f80c229ddd25dcdf366a52484d81563fe6da556e8d306ad01e4ec0",
+  "run_id": "30a2a5e6-02b4-479e-bf0c-55ed1edb9f8d",
+  "measured_at_utc": "2026-12-20T20:07:53.469739Z",
+  "source_sha256": "da267c1ff008189e5cf26e6537b9080722efb92dc78095bcd220be59601ecabe",
   "python_version": "3.11.9",
   "transport": "Real HTTP over loopback; isolated synthetic SQLite database",
   "actor": {
     "id": "lab-user-01",
     "role": "user"
   },
-  "target_event_id": "c63817b1-134b-42ef-9f3f-da398de44738",
+  "target_event_id": "a8b0f6f4-26d0-4ea2-beee-4c7ca627f35d",
   "target_record_id": 2,
   "http_statuses": {
     "login": 200,
@@ -34,7 +34,7 @@
     "records": 3
   },
   "residual_trace": {
-    "web_server_access_log": "127.0.0.1 - - [09/Dec/2026 16:59:47] \"DELETE /admin/audit-logs/2 HTTP/1.1\" 200 -"
+    "web_server_access_log": "127.0.0.1 - - [20/Dec/2026 23:07:53] \"DELETE /admin/audit-logs/2 HTTP/1.1\" 200 -"
   },
   "result": "PASS",
   "limits": [
