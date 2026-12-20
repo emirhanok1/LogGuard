@@ -1,0 +1,110 @@
+﻿LOGGUARD – SUNUM KONUŞMA METNİ
+TBL462 Web Uygulama Güvenliği · 5. grup · 13:28–13:35
+Toplam 7 dakika: 5 dk sunum + 2 dk soru-cevap.
+Emirhan: slayt 1–4 ve 7 (yaklaşık 3 dk) · Oğuzhan: slayt 5–6 (yaklaşık 2 dk).
+
+Bu metin sunum dosyasında her slaydın Konuşmacı Notları bölümünde de var.
+Sunarken notları sadece kendi ekranında görmek için:
+  1. PowerPoint'te Slayt Gösterisi sekmesinde "Sunucu Görünümünü Kullan" kutusu işaretli olsun.
+  2. Projeksiyona bağlıyken F5 ile başlat: dinleyiciler yalnızca slaydı görür;
+     senin ekranında notlar, sıradaki slayt ve süre görünür.
+  3. Görünümler ters ekrana düşerse üstteki "Ekranları Değiştir"e tıkla.
+     Not yazısını büyütmek için notların altındaki A+ düğmesini kullan.
+  4. Tek ekranda denemek için Alt+F5 ile Sunucu Görünümü'nü aç.
+
+======================================================================
+ANA SUNUM (5 dakika)
+======================================================================
+
+SLAYT 1 · Kapak  (≈10 sn · Emirhan)
+----------------------------------------------------------------------
+Hocam merhaba, ben Emirhan, arkadaşım Oğuzhan. Projemiz Alternatif 2 kapsamında: MITRE ATT&CK T1070, yani saldırganın kendi izini silmesi. Önce konuyu, sonra kendi kodumuzu ve testini, en son da iyileştirmeyi ve aynı testin önce-sonra sonucunu göstereceğiz.
+
+SLAYT 2 · T1070 Indicator Removal: İzi Silerek Gizlenme  (≈1 dk · Emirhan)
+----------------------------------------------------------------------
+Seçtiğimiz teknik T1070, Indicator Removal. ATT&CK'in güncel sürümünde Stealth taktiği altında; yönergedeki adıyla Defense Evasion. Saldırganın amacı şu: yaptığı şeyin kanıtı olan kayıtları silerek fark edilmemek ve sonradan yapılacak incelemeyi boşa çıkarmak. Web uygulamasında bu kanıt denetim kaydı, yani audit log. Uygulama bu kaydı kendi veritabanında tutuyor ve yönetmek için bir uç nokta sunuyor. Sağdaki akışta görüldüğü gibi saldırgan normal hesabıyla yetkisi olmayan bir rapora giriyor; uygulama bunu reddedip ACCESS_DENIED olarak kaydediyor. Sonra saldırgan tek bir DELETE isteğiyle bu kaydı siliyor ve denetçi hiçbir şey görmüyor. Bu sadece laboratuvar senaryosu değil: 2024'teki Ivanti VPN saldırısında saldırganlar web bileşenlerindeki zafiyetlerle girip cihazın loglarını sildi.
+
+SLAYT 3 · Kendi Kodumuz: Güvensiz Silme Uç Noktası  (≈1 dk · Emirhan)
+----------------------------------------------------------------------
+Bu kod bizim yazdığımız silme uç noktasının güvensiz hâli. İlk satırlarda giriş ve CSRF kontrolü var; yani kimlik doğrulama doğru çalışıyor. Ama kırmızı satırlarda gördüğünüz gibi sunucu, bu kullanıcının bu kaydı silmeye yetkisi olup olmadığını hiç sormuyor. Bu CWE-862, eksik yetkilendirme; OWASP'ta A01, Broken Access Control. İkinci hata da silme işleminin kendisinin hiçbir yere yazılmaması. Bu da CWE-778, eksik loglama. Bu iki hata birleşince normal bir kullanıcı, RCE ya da yetki yükseltme gibi ileri bir saldırıya gerek kalmadan, tek bir istekle kendi izini silebiliyor.
+
+SLAYT 4 · Kontrollü Test (E01): Beklenen Davranış  (≈1 dk · Emirhan)
+----------------------------------------------------------------------
+Bu davranışı kontrollü bir testle ölçtük. Test, uygulamayı sadece bilgisayarımızda, 127.0.0.1 üzerinde ve deneme verisiyle çalıştırıyor ve gerçek HTTP istekleri gönderiyor. Adımlar şöyle: lab_user giriş yapıyor, korunan rapora girmeye çalışıp 403 alıyor, sonra oluşan ACCESS_DENIED kaydını siliyor; en son denetçi olarak kayıtlara bakılıyor. Terminalde sarı satırlarda görüldüğü gibi silme isteği 200 ile başarılı oldu, veritabanında hedef kayıt birden sıfıra indi, silme işlemi hiçbir yere yazılmadı ve denetçi kaydı göremedi. Yani beklediğimiz zafiyet gerçekten var ve test PASS verdi. İyileştirme kısmını Oğuzhan anlatacak.
+
+SLAYT 5 · İyileştirme: Sunucu Tarafı Yetki Kontrolü  (≈1 dk · Oğuzhan)
+----------------------------------------------------------------------
+Düzeltmede aynı uç noktaya, kayıt aranmadan önce çalışan sunucu tarafı bir yetki kontrolü ekledik; yeşil satırlar eklenen kod. Üç gerekçemiz var. Birincisi, yetki kararı sunucuda verilmeli. Düğmeyi arayüzde gizlemek yetkilendirme değildir, çünkü aynı istek tarayıcı dışından da gönderilebilir. İkincisi, denetim kayıtları sadece eklenebilir olmalı; bu yüzden varsayılan ret uyguluyoruz ve denetçi bile silemiyor. Kontrolün kayıt aranmadan önce yapılması da saldırganın kaydın var olup olmadığını öğrenmesini engelliyor. Üçüncüsü, silme denemesi de bir olay. Reddedilen istek AUDIT_DELETE_DENIED olarak kaydediliyor ve ayrı çalışan collector'a da gidiyor.
+
+SLAYT 6 · Aynı Test, Önce ve Sonra  (≈1 dk · Oğuzhan)
+----------------------------------------------------------------------
+Şimdi aynı testin öncesini ve sonrasını karşılaştıralım. Soldaki E01 güvensiz sürüm, sağdaki E02 güvenli sürüm. E02 aynı isteği gönderiyor; çıktıda same_request_as E01 yazıyor. Önce silme 200 dönüyordu, şimdi 403 dönüyor. Önce hedef kayıt birden sıfıra iniyordu, şimdi bir olarak kalıyor. Önce silme hiç iz bırakmıyordu, şimdi ret kaydı yazılıyor. Yani saldırganın izini silme girişimi artık yeni bir iz üretiyor. Ek olarak, kod hatalı kalsa bile collector'ın silinen kaydı bulduğunu E11 deneyinde gösterdik. Projedeki yetmiş dokuz otomatik testin hepsi geçiyor; kodun tamamı ve deney çıktıları GitHub depomuzda.
+
+SLAYT 7 · Sonuç ve Sorular  (≈10 sn · Emirhan)
+----------------------------------------------------------------------
+Kısaca: tek bir eksik yetki kontrolü, normal bir kullanıcının kendi izini silmesine yetti. Sunucu tarafı yetkilendirme bunu önledi; ayrı collector ise kod hatalı kalsa bile silmeyi görünür kıldı. Teşekkür ederiz, sorularınızı alabiliriz.
+
+======================================================================
+SORU-CEVAP İÇİN HAZIR CEVAPLAR (2 dakika)
+======================================================================
+• Düğmeyi gizlemek yetmez mi? → Hayır. Yetki kararı sunucuda verilmeli; aynı istek curl gibi araçlarla tarayıcı dışından gönderilebilir. Bu yüzden güvenli sürümde düğmeyi bilerek gizlemedik, sunucu 403 veriyor (OWASP A01).
+• Yönetici de mi silemesin? → Evet. Denetim kaydı yalnızca eklenebilir olmalı (NIST SP 800-92). Süresi dolan kayıtlar bir uygulama rolüyle değil, planlı bir saklama işiyle silinir ve bu da collector'a bildirilir.
+• Neden düz hash değil de HMAC? → Düz hash'i saldırgan yeniden hesaplayabilir. HMAC anahtar ister ve anahtar yalnızca collector'da (RFC 2104).
+• Saldırgan sunucuyu tamamen ele geçirirse? → Web sunucusundakini silebilir ama collector'a gitmiş kayda ulaşamaz. Anahtarı da ele geçirirse modelimizin dışında kalır; üretimde anahtar KMS/HSM'de, kayıtlar değiştirilemez (WORM) depoda tutulmalı.
+• Son kayıt silinirse zincir nasıl anlar? → Son kaydın etiketi ayrı klasördeki checkpoint'te. E06'da tespit edildi; checkpoint zincirle aynı yerdeyken (E12) tespit edilemedi, ayrı tutmamızın gerekçesi bu.
+• Yanlış alarm (false positive)? → Normal kullanımda 208 olayda 0 yanlış alarm (E13). Planlı saklama silmesi yanlış alarm kaynağı olabilir; bu yüzden olay yönetiminin ilk adımı doğrulama.
+• Erişim günlüğündeki DELETE satırı yetmez mi? → Sadece isteğin yapıldığını gösterir, hangi olayın silindiğini göstermez; üstelik aynı sunucuda durduğu için o da silinebilir.
+• Collector kapalıysa? → Web çalışmaya devam eder ve uyarı yazar; üretimde collector kesintisi alarm üretmeli.
+• Anomali tespiti nerede? → --reconcile, collector'daki olayları uygulama veritabanıyla karşılaştırır; uygulamada olmayan olay missing_in_app_store olarak raporlanır ve komut uyarı koduyla (1) biter (E11).
+
+======================================================================
+EK SLAYTLAR (yalnızca o konuda soru gelirse açılır)
+======================================================================
+
+SLAYT 8 · Gerçek Vaka: Ivanti Connect Secure (2024)
+----------------------------------------------------------------------
+Bu tekniğin gerçek saldırılarda kullanıldığını göstermek için bir vaka seçtik. MITRE'nin Cutting Edge adını verdiği kampanyada saldırganlar Ivanti VPN cihazlarının web bileşenlerindeki iki zafiyeti birlikte kullandı. Şekilde görüldüğü gibi önce kimlik doğrulama atlatıldı, sonra komut çalıştırıldı. Volexity'nin incelemesinde cihazın loglarının silindiği ve loglamanın kapatıldığı görüldü. Volexity'nin önerisi de logların ayrı bir sunucuya gönderilmesiydi. Yani loglar sadece saldırıya uğrayan sistemde durursa saldırgan onları da siler. Bizim collector tasarımımız bu dersin laboratuvardaki karşılığı.
+
+SLAYT 9 · LogGuard Laboratuvarı
+----------------------------------------------------------------------
+Projeyi LogGuard adını verdiğimiz bir laboratuvarda yaptık. Uygulama sadece kendi bilgisayarımızda, 127.0.0.1 üzerinde çalışıyor ve bütün hesaplar ve kayıtlar deneme verisi. Aynı Flask uygulamasını güvensiz ve güvenli modda çalıştırabiliyoruz. İki rolümüz var: lab_user normal kullanıcı, yani saldırganımız; lab_auditor ise tüm kayıtları okuyabilen denetçi. Şekilde görüldüğü gibi web uygulaması her olayı kendi veritabanına yazıyor ve aynı anda ayrı çalışan collector'a da gönderiyor.
+
+SLAYT 10 · Saldırı Senaryosu: Üç Adımda Gizlenme
+----------------------------------------------------------------------
+Saldırı senaryomuz üç adımdan oluşuyor. Şemada görüldüğü gibi saldırgan önce kendi normal hesabıyla, sadece denetçiye açık olan rapora girmeye çalışıyor. Uygulama 403 veriyor ve ACCESS_DENIED kaydını oluşturuyor. İkinci adımda saldırgan kayıtlar sayfasındaki düğmeyle bu kaydı siliyor ve istek başarılı oluyor. Üçüncü adımda denetçi kayıtlara baktığında yalnızca normal giriş ve çıkışları görüyor. Burada önemli olan şu: saldırgan bunun için RCE ya da yatay hareket gibi ileri bir saldırı yapmak zorunda kalmadı. Normal bir hesap ve tek bir istek yetti.
+
+SLAYT 11 · Önce ve Sonra: Kayıt İz Bırakmadan Siliniyor
+----------------------------------------------------------------------
+Bu iki ekran saldırının gerçek sonucunu gösteriyor. Üstteki ekranda, yani silmeden önce, kullanıcının iki kaydı var. En üstteki iki numaralı kayıt ACCESS_DENIED, yani yetkisiz erişim denemesi. Alttaki ekranda, sildikten ve sayfayı yeniledikten sonra sadece giriş kaydı kalıyor. Görünür kayıt sayısı ikiden bire iniyor. E01 deneyimizde veritabanında da hedef kaydın birden sıfıra indiğini ölçtük. Ve dikkat ederseniz, silme işleminin kendisine ait hiçbir kayıt da yok.
+
+SLAYT 12 · Denetçi Görmüyor, Geriye Tek İz Kalıyor
+----------------------------------------------------------------------
+Peki denetçi ne görüyor? Üstteki ekran denetçinin görünümü. Denetçi herkesin kayıtlarını görebiliyor ama sadece normal giriş ve çıkışları görüyor. Yani saldırganın etkinliği meşru kayıtların arasına karışmış. T1070'in tanımında geçen durum tam olarak bu. Uygulamanın dışında kalan tek iz, alttaki terminalde sarıyla işaretli satır: web sunucusunun erişim günlüğündeki DELETE isteği. Ama bu satır sadece isteğin yapıldığını gösteriyor, hangi olayın silindiğini göstermiyor. Yani saldırgan uygulama içinde gizli kalmayı başarıyor.
+
+SLAYT 13 · Aynı İstek, Farklı Sonuç
+----------------------------------------------------------------------
+Güvenli modda silme düğmesini bilerek gizlemedik. Çünkü düğmeyi gizlemek yetkilendirme değildir; saldırgan aynı isteği tarayıcı dışından da gönderebilir. Üstteki ekranda aynı düğmeye bastığımızda sunucunun isteği reddettiğini görüyorsunuz. Alttaki ekranda sayfayı yenilediğimizde ACCESS_DENIED kaydı yerinde duruyor ve en üstte yeni bir AUDIT_DELETE_DENIED kaydı var. E02 deneyinde sunucu 403 döndü ve kayıt korundu. Yani saldırganın iz silme girişimi bu kez yeni bir iz üretti.
+
+SLAYT 14 · Collector ve HMAC Zinciri
+----------------------------------------------------------------------
+Güvenli kod saldırıyı önlüyor ama kodda başka bir hata olabilir ya da sunucu tamamen ele geçirilebilir. Bu yüzden kayıtları sadece uygulamaya bırakmadık. Şemanın üstünde görüldüğü gibi web uygulaması her olayı oluştuğu anda ayrı çalışan collector'a gönderiyor. Collector her kayda bir sıra numarası, önceki kaydın etiketi ve HMAC-SHA256 etiketi ekliyor. Mesela kırmızı olan ikinci kayıt silinirse sıra numarası birden üçe atlıyor ve üçüncü kaydın önceki etiketi tutmuyor; yani zincir bozuluyor. Son kaydın etiketi de ayrı bir klasördeki checkpoint dosyasında tutuluyor. En sonda da karşılaştırma komutu collector'daki olayları uygulamanın veritabanıyla karşılaştırıyor.
+
+SLAYT 15 · Kod Zafiyetli Kalsa Bile Tespit
+----------------------------------------------------------------------
+Bu ekran projenin en önemli sonucu. E11 deneyinde güvensiz uygulamayı collector açıkken çalıştırdık ve saldırıyı tekrarladık. Silme yine başarılı oldu, uygulamada kayıt yine yok. Ama karşılaştırma komutunu çalıştırdığımızda sarıyla işaretli kısımda gördüğünüz gibi collector silinen ACCESS_DENIED kaydını buldu: hangi kullanıcı, ne zaman, hangi olay. Çıkış kodu da bir, yani uyarı. Buna derinlemesine savunma diyoruz: güvenli kod saldırıyı önlüyor, collector ise önleme başarısız olursa saldırıyı görünür kılıyor.
+
+SLAYT 16 · Deney Sonuçları
+----------------------------------------------------------------------
+Deney sonuçlarımızı tabloda topladık. Güvenlik terimleriyle özetlersem: gerçek müdahalelerin beşinde beşini tespit ettik, yani true positive. Normal kullanımda iki yüz sekiz olayda hiç yanlış alarm, yani false positive üretmedik. İki durumu ise bilerek kaçırdık, yani false negative. Birincisi collector yokken uygulamanın kendi silmesini görememesi; bu zaten zafiyetin kendisi. İkincisi checkpoint zincirle aynı yerdeyken saldırının görünmemesi; bu da checkpoint'i neden ayrı tuttuğumuzun kanıtı. Projede yetmiş dokuz otomatik test var ve hepsi geçiyor.
+
+SLAYT 17 · Olay Nasıl Yönetilmeli?
+----------------------------------------------------------------------
+Hocamızın vurguladığı soruya gelelim: bu uyarı geldiğinde ne yapmalıyız? Şekildeki yedi adımı NIST'in olay müdahalesi rehberine göre düzenledik. Önce doğruluyoruz: zincir sağlam mı, bu silme planlı bir saklama silmesi mi? Planlıysa yanlış alarm olarak kapatıyoruz. Değilse hiçbir şeyi geri yüklemeden önce kanıtı koruyoruz; zincirin, veritabanının ve erişim günlüğünün kopyasını SHA-256 özetiyle alıyoruz. Sonra analiz edip oturumu kapatıyor, hesabı kilitliyoruz. Kök neden olan eksik yetkilendirmeyi düzeltiyor, kaydı collector'dan geri alıyoruz ve en sonda ders çıkarıyoruz.
+
+SLAYT 18 · Sistem Seviyesinde Önerilen Önlemler
+----------------------------------------------------------------------
+Son olarak gerçek bir sistemde neler yapılması gerektiğini tabloda topladık. En önemlisi en az yetki: uygulamanın veritabanı kullanıcısının denetim tablosunda silme yetkisi hiç olmamalı. İkincisi logların ayrılması: kayıtlar anında ayrı bir sunucuya ya da SIEM'e gitmeli, anahtar KMS veya HSM'de, checkpoint ise değiştirilemeyen bir depoda tutulmalı. Üçüncüsü izleme: karşılaştırma düzenli ve otomatik çalışmalı, collector durursa ya da log sayısı aniden düşerse alarm üretilmeli.
+
+SLAYT 19 · Kaynaklar
+----------------------------------------------------------------------
+Kaynaklarımız ekranda. MITRE, NIST, OWASP ve vaka raporu olarak Volexity'nin incelemesini kullandık; CVE bilgilerini de NIST'in zafiyet veritabanından doğruladık. Teşekkür ederiz.
